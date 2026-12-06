@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
+/* =========================================================
+   MEDICAL-GRADE COLOR THEMES
+   ========================================================= */
+
+:root,
+[data-theme="clinical-teal"] {
+  --app-bg: #f1f7f7;
+  --app-bg-accent: radial-gradient(circle at top right, rgba(13, 148, 136, 0.08), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.06), transparent 40%);
+  --header-bg: rgba(255, 255, 255, 0.9);
+  --card-bg: #ffffff;
+  --card-subtle: #f6fbfb;
+  --input-bg: #eef6f6;
+  --border-main: #d6e6e5;
+  --border-strong: #b8d3d1;
+  --text-main: #0f2428;
+  --text-muted: #4b6b70;
+  --text-soft: #6c8a8f;
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+  --accent-secondary: #059669;
+  --accent-soft: rgba(13, 148, 136, 0.1);
+  --accent-border: rgba(13, 148, 136, 0.3);
+  --accent-text: #0f766e;
+  --hero-bg: linear-gradient(135deg, #ffffff 0%, #e7f6f4 55%, #e6f4f9 100%);
+  --footer-bg: #e7f1f1;
+  --scroll-track: #e2eeee;
+  --scroll-thumb: #9ec0be;
+  --is-dark: 0;
+}
+
+[data-theme="biolab-emerald"] {
+  --app-bg: #f3faf6;
+  --app-bg-accent: radial-gradient(circle at top right, rgba(5, 150, 105, 0.09), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.06), transparent 40%);
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --card-bg: #ffffff;
+  --card-subtle: #f7fcf9;
+  --input-bg: #edf7f1;
+  --border-main: #d3eadd;
+  --border-strong: #b0d9c3;
+  --text-main: #0d261b;
+  --text-muted: #436957;
+  --text-soft: #678b79;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-secondary: #0d9488;
+  --accent-soft: rgba(5, 150, 105, 0.1);
+  --accent-border: rgba(5, 150, 105, 0.3);
+  --accent-text: #047857;
+  --hero-bg: linear-gradient(135deg, #ffffff 0%, #e6f8ee 55%, #eaf6f4 100%);
+  --footer-bg: #e6f3ec;
+  --scroll-track: #e1f0e8;
+  --scroll-thumb: #96c7ad;
+  --is-dark: 0;
+}
+
+[data-theme="pacs-obsidian"] {
+  --app-bg: #071114;
+  --app-bg-accent: radial-gradient(circle at top right, rgba(20, 184, 166, 0.12), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 40%);
+  --header-bg: rgba(11, 23, 27, 0.88);
+  --card-bg: rgba(14, 28, 33, 0.88);
+  --card-subtle: #091519;
+  --input-bg: #0c1b20;
+  --border-main: #1b363e;
+  --border-strong: #274c56;
+  --text-main: #ecf6f7;
+  --text-muted: #99b8bd;
+  --text-soft: #6d8f95;
+  --accent: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-secondary: #10b981;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-border: rgba(20, 184, 166, 0.35);
+  --accent-text: #5eead4;
+  --hero-bg: linear-gradient(135deg, #0d1d22 0%, #0b2427 55%, #0d1b28 100%);
+  --footer-bg: #050d10;
+  --scroll-track: #0b181c;
+  --scroll-thumb: #244750;
+  --is-dark: 1;
+}
+
+[data-theme="cardiac-navy"] {
+  --app-bg: #080f1e;
+  --app-bg-accent: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.08), transparent 40%);
+  --header-bg: rgba(12, 21, 39, 0.88);
+  --card-bg: rgba(15, 26, 48, 0.88);
+  --card-subtle: #0b1427;
+  --input-bg: #0f1b33;
+  --border-main: #1f3256;
+  --border-strong: #2d4675;
+  --text-main: #eef4ff;
+  --text-muted: #9bb1d6;
+  --text-soft: #6c83ad;
+  --accent: #0ea5e9;
+  --accent-hover: #38bdf8;
+  --accent-secondary: #6366f1;
+  --accent-soft: rgba(14, 165, 233, 0.15);
+  --accent-border: rgba(14, 165, 233, 0.35);
+  --accent-text: #7dd3fc;
+  --hero-bg: linear-gradient(135deg, #0f1b33 0%, #0e2444 55%, #151c3d 100%);
+  --footer-bg: #060b16;
+  --scroll-track: #0b1427;
+  --scroll-thumb: #283f6b;
+  --is-dark: 1;
+}
+
 @layer base {
   body {
-    background-color: #0b0f19;
-    color: #f1f5f9;
+    background-color: var(--app-bg);
+    color: var(--text-main);
   }
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: var(--scroll-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 3px;
+  background: var(--scroll-thumb);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  opacity: 0.85;
 }
 
 @keyframes scanline {

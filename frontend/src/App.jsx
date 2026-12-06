@@ -9,28 +9,60 @@ import {
   BarChart3,
   ShieldCheck,
   Stethoscope,
-  Eye,
   Sliders,
   Printer,
   ChevronRight,
   Info,
-  Clock,
   Sparkles,
   Zap,
   X,
-  Layers,
   Flame,
   Maximize2,
-  Minimize2,
   ZoomIn,
   ZoomOut,
   HeartPulse,
-  Building2,
-  User,
-  FileCheck,
-  Cpu
+  Palette,
+  Pencil,
+  Check,
+  Sun,
+  Moon
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+
+const MEDICAL_THEMES = [
+  {
+    id: 'clinical-teal',
+    name: 'Medical Teal',
+    subtitle: 'Clean Light',
+    isDark: false,
+    bgPreview: '#f1f7f7',
+    accentPreview: '#0d9488',
+  },
+  {
+    id: 'biolab-emerald',
+    name: 'Health Mint',
+    subtitle: 'Soft Green',
+    isDark: false,
+    bgPreview: '#f3faf6',
+    accentPreview: '#059669',
+  },
+  {
+    id: 'pacs-obsidian',
+    name: 'Dark Teal',
+    subtitle: 'Radiology Room',
+    isDark: true,
+    bgPreview: '#071114',
+    accentPreview: '#14b8a6',
+  },
+  {
+    id: 'cardiac-navy',
+    name: 'Hospital Blue',
+    subtitle: 'Night Mode',
+    isDark: true,
+    bgPreview: '#080f1e',
+    accentPreview: '#0ea5e9',
+  },
+];
 
 export default function App() {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -44,18 +76,39 @@ export default function App() {
   const [showInspectModal, setShowInspectModal] = useState(false);
   const [invertXray, setInvertXray] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
-  
+  const [editingPatient, setEditingPatient] = useState(false);
+
+  // Theme State (persisted in localStorage)
+  const [themeId, setThemeId] = useState(() => {
+    try {
+      return localStorage.getItem('pneumoscan_theme') || 'clinical-teal';
+    } catch {
+      return 'clinical-teal';
+    }
+  });
+
+  const activeTheme = MEDICAL_THEMES.find((t) => t.id === themeId) || MEDICAL_THEMES[0];
+  const isDark = activeTheme.isDark;
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', themeId);
+    try {
+      localStorage.setItem('pneumoscan_theme', themeId);
+    } catch {
+      // ignore storage errors
+    }
+  }, [themeId]);
+
   // Heatmap View Controls: 'original' | 'heatmap' | 'split'
   const [viewMode, setViewMode] = useState('heatmap');
   const [heatmapOpacity, setHeatmapOpacity] = useState(65);
 
-  // Patient Intake Details
+  // Patient Details
   const [patient, setPatient] = useState({
     id: `PX-${Math.floor(1000 + Math.random() * 9000)}`,
-    name: 'Anonymous Patient',
+    name: 'Guest Patient',
     age: '45',
     gender: 'Male',
-    department: 'Pulmonology & Critical Care',
     date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   });
 
@@ -93,7 +146,7 @@ export default function App() {
   const handleFileSelect = (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setError('Please upload a valid image file (JPEG, PNG, WEBP).');
+      setError('Please upload a valid X-Ray image (JPG or PNG).');
       return;
     }
     setError(null);
@@ -122,7 +175,7 @@ export default function App() {
       const file = new File([blob], sample.filename, { type: blob.type || 'image/jpeg' });
       handleFileSelect(file);
     } catch {
-      setError('Failed to load sample image.');
+      setError('Could not load sample X-Ray.');
     }
   };
 
@@ -144,7 +197,7 @@ export default function App() {
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.detail || 'Prediction failed');
+        throw new Error(err.detail || 'Could not analyze image');
       }
 
       const data = await res.json();
@@ -152,13 +205,13 @@ export default function App() {
 
       if (data.prediction === 'NORMAL') {
         confetti({
-          particleCount: 60,
-          spread: 70,
+          particleCount: 55,
+          spread: 65,
           origin: { y: 0.65 }
         });
       }
     } catch (err) {
-      setError(err.message || 'Error communicating with AI backend');
+      setError(err.message || 'Server connection error');
     } finally {
       setAnalyzing(false);
     }
@@ -179,757 +232,1007 @@ export default function App() {
     window.print();
   };
 
+  const cardStyle = {
+    backgroundColor: 'var(--card-bg)',
+    borderColor: 'var(--border-main)',
+  };
+
+  const subtleCardStyle = {
+    backgroundColor: 'var(--card-subtle)',
+    borderColor: 'var(--border-main)',
+  };
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-white font-sans">
-      {/* Top Navigation Bar */}
-      <header className="border-b border-slate-800/90 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40 px-6 py-3.5 flex items-center justify-between no-print shadow-sm">
-        <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 ring-1 ring-white/20">
-            <Activity className="w-5 h-5 text-white animate-pulse" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-400 bg-clip-text text-transparent">
-                PneumoScan AI
-              </span>
-              <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-800/80 tracking-wider">
-                Clinical v2.2 • Grad-CAM
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
-              <span>Thoracic Radiology Intelligence</span>
-              <span className="text-slate-600">•</span>
-              <span className="text-emerald-400 font-mono font-medium">MobileNetV2 (87.5% Acc • 0.95 AUC)</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Right Actions & Status */}
-        <div className="flex items-center gap-3">
-          {backendHealth?.status === 'healthy' ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/50 text-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span className="font-medium">Model & XAI Engine Online</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-950/70 text-rose-300 border border-rose-800/50 text-xs">
-              <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-              <span className="font-medium">Connecting Backend...</span>
-            </div>
-          )}
-
-          <button
-            onClick={() => setShowMetricsModal(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-xs font-semibold text-slate-200 shadow-sm transition hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <BarChart3 className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Model Stats</span>
-          </button>
-
-          {result && (
-            <button
-              onClick={handlePrint}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-xs font-bold text-white shadow-lg shadow-cyan-600/25 transition hover:scale-[1.02] active:scale-[0.98]"
+    <div
+      className="min-h-screen flex flex-col font-sans transition-colors duration-300"
+      style={{
+        backgroundColor: 'var(--app-bg)',
+        backgroundImage: 'var(--app-bg-accent)',
+        color: 'var(--text-main)',
+      }}
+    >
+      {/* SIMPLE CLEAN HEADER */}
+      <header
+        className="border-b backdrop-blur-md sticky top-0 z-40 no-print shadow-2xs transition-colors duration-300"
+        style={{
+          backgroundColor: 'var(--header-bg)',
+          borderColor: 'var(--border-main)',
+        }}
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* Brand Logo + Simple Title */}
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm text-white shrink-0"
+              style={{
+                background: `linear-gradient(135deg, var(--accent), var(--accent-secondary))`,
+              }}
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Print Report</span>
-            </button>
-          )}
+              <HeartPulse className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-extrabold text-lg tracking-tight" style={{ color: 'var(--text-main)' }}>
+                  PneumoScan <span style={{ color: 'var(--accent)' }}>AI</span>
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    backendHealth?.status === 'healthy'
+                      ? isDark
+                        ? 'bg-emerald-950 text-emerald-400'
+                        : 'bg-emerald-50 text-emerald-700'
+                      : isDark
+                        ? 'bg-rose-950 text-rose-400'
+                        : 'bg-rose-50 text-rose-700'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      backendHealth?.status === 'healthy' ? 'bg-emerald-500' : 'bg-rose-500'
+                    }`}
+                  />
+                  {backendHealth?.status === 'healthy' ? 'Ready' : 'Offline'}
+                </span>
+              </div>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Chest X-Ray Pneumonia Checker
+              </p>
+            </div>
+          </div>
 
-          <button
-            onClick={resetAll}
-            title="Reset Workspace"
-            className="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-transparent hover:border-slate-700 transition"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
+          {/* Right Controls: Theme Color Option + Simple Buttons */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Medical Theme Selector */}
+            <div
+              className="flex items-center gap-1 px-2 py-1 rounded-xl border"
+              style={subtleCardStyle}
+              title="Change Theme Color"
+            >
+              <Palette className="w-3.5 h-3.5 mr-1 shrink-0" style={{ color: 'var(--accent)' }} />
+              {MEDICAL_THEMES.map((theme) => {
+                const selected = theme.id === themeId;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => setThemeId(theme.id)}
+                    title={theme.name}
+                    className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                      selected ? 'shadow-2xs' : 'opacity-70 hover:opacity-100'
+                    }`}
+                    style={
+                      selected
+                        ? {
+                            backgroundColor: 'var(--card-bg)',
+                            border: `1px solid var(--accent)`,
+                            color: 'var(--text-main)',
+                          }
+                        : {
+                            border: '1px solid transparent',
+                            color: 'var(--text-muted)',
+                          }
+                    }
+                  >
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${theme.bgPreview} 45%, ${theme.accentPreview} 45%)`,
+                      }}
+                    />
+                    <span className="hidden md:inline">{theme.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              onClick={() => setShowMetricsModal(true)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer"
+              style={{
+                backgroundColor: 'var(--card-bg)',
+                borderColor: 'var(--border-main)',
+                color: 'var(--text-main)',
+              }}
+            >
+              <BarChart3 className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+              <span className="hidden sm:inline">Accuracy</span>
+            </button>
+
+            {result && (
+              <button
+                onClick={handlePrint}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm transition cursor-pointer"
+                style={{
+                  background: `linear-gradient(135deg, var(--accent), var(--accent-secondary))`,
+                }}
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print</span>
+              </button>
+            )}
+
+            <button
+              onClick={resetAll}
+              title="Start Over"
+              className="p-2 rounded-xl border transition cursor-pointer"
+              style={{
+                backgroundColor: 'var(--card-bg)',
+                borderColor: 'var(--border-main)',
+                color: 'var(--text-muted)',
+              }}
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
-        {/* Left Column: Intake & Radiograph Viewer (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          {/* Patient Details Intake Card */}
-          <div className="bg-slate-900/70 border border-slate-800/90 rounded-2xl p-4.5 flex flex-wrap items-center justify-between gap-4 shadow-lg shadow-black/20 backdrop-blur-sm">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700/60 flex items-center justify-center text-cyan-400 shadow-inner">
-                <Stethoscope className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400 font-medium">Patient Identifier</span>
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-cyan-950 text-cyan-400 border border-cyan-800/60">
-                    {patient.department}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="font-mono text-sm font-bold text-slate-100">{patient.id}</span>
-                  <span className="text-xs text-slate-400">• {patient.name} ({patient.gender}, {patient.age}y)</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 text-xs text-slate-400">
-              <div className="flex items-center gap-1.5 bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800">
-                <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                <span>{patient.date}</span>
-              </div>
-              <span className="px-2.5 py-1.5 rounded-lg bg-slate-800/80 text-slate-300 font-mono text-[11px] border border-slate-700/60">
-                DICOM / PA Chest
-              </span>
-            </div>
+      {/* MAIN CONTENT */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5 no-print">
+        {/* SIMPLE HOME WELCOME STRIP */}
+        <section
+          className="rounded-2xl border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          style={{
+            background: 'var(--hero-bg)',
+            borderColor: 'var(--border-main)',
+          }}
+        >
+          <div>
+            <h1 className="text-lg sm:text-xl font-extrabold" style={{ color: 'var(--text-main)' }}>
+              Check Chest X-Ray for <span style={{ color: 'var(--accent)' }}>Pneumonia</span>
+            </h1>
+            <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              Upload an X-Ray photo to see if lungs look healthy or show signs of infection.
+            </p>
           </div>
 
-          {/* Main Radiograph Viewer Card */}
-          <div className="bg-slate-900/70 border border-slate-800/90 rounded-2xl p-5 flex flex-col gap-4 relative overflow-hidden shadow-xl shadow-black/30 backdrop-blur-sm">
-            {/* Viewer Top Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-slate-800/70">
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-cyan-400" />
-                <h2 className="text-sm font-bold text-slate-200">Radiograph Imaging Viewport</h2>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="px-3 py-2 rounded-xl border text-center" style={cardStyle}>
+              <div className="text-sm font-extrabold font-mono" style={{ color: 'var(--accent)' }}>
+                87.5%
+              </div>
+              <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                Accuracy
+              </div>
+            </div>
+            <div className="px-3 py-2 rounded-xl border text-center" style={cardStyle}>
+              <div
+                className={`text-sm font-extrabold font-mono ${
+                  isDark ? 'text-emerald-400' : 'text-emerald-700'
+                }`}
+              >
+                &lt; 1 sec
+              </div>
+              <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                Fast Result
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* TWO-COLUMN WORKSPACE */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* LEFT: X-RAY UPLOAD & VIEWER (7 cols) */}
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            {/* Compact Patient Bar */}
+            <div className="border rounded-2xl px-4 py-3 shadow-2xs" style={cardStyle}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-xs">
+                  <Stethoscope className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span className="font-bold" style={{ color: 'var(--text-main)' }}>
+                    {patient.name}
+                  </span>
+                  <span style={{ color: 'var(--text-muted)' }}>
+                    • {patient.age} yrs • {patient.gender}
+                  </span>
+                  <span className="hidden sm:inline font-mono text-[11px]" style={{ color: 'var(--text-soft)' }}>
+                    ({patient.id})
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setEditingPatient(!editingPatient)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer"
+                  style={
+                    editingPatient
+                      ? {
+                          backgroundColor: 'var(--accent)',
+                          borderColor: 'var(--accent)',
+                          color: '#ffffff',
+                        }
+                      : {
+                          backgroundColor: 'var(--card-subtle)',
+                          borderColor: 'var(--border-main)',
+                          color: 'var(--text-muted)',
+                        }
+                  }
+                >
+                  {editingPatient ? <Check className="w-3 h-3" /> : <Pencil className="w-3 h-3" />}
+                  <span>{editingPatient ? 'Done' : 'Edit Info'}</span>
+                </button>
               </div>
 
+              {editingPatient && (
+                <div
+                  className="mt-3 pt-3 border-t grid grid-cols-2 sm:grid-cols-4 gap-2.5"
+                  style={{ borderColor: 'var(--border-main)' }}
+                >
+                  <input
+                    type="text"
+                    placeholder="Patient ID"
+                    value={patient.id}
+                    onChange={(e) => setPatient({ ...patient, id: e.target.value })}
+                    className="px-2.5 py-1.5 rounded-lg border text-xs font-mono outline-none"
+                    style={{
+                      backgroundColor: 'var(--input-bg)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-main)',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Name"
+                    value={patient.name}
+                    onChange={(e) => setPatient({ ...patient, name: e.target.value })}
+                    className="px-2.5 py-1.5 rounded-lg border text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--input-bg)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-main)',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Age"
+                    value={patient.age}
+                    onChange={(e) => setPatient({ ...patient, age: e.target.value })}
+                    className="px-2.5 py-1.5 rounded-lg border text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--input-bg)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-main)',
+                    }}
+                  />
+                  <select
+                    value={patient.gender}
+                    onChange={(e) => setPatient({ ...patient, gender: e.target.value })}
+                    className="px-2.5 py-1.5 rounded-lg border text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--input-bg)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-main)',
+                    }}
+                  >
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* X-Ray Box */}
+            <div className="border rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-2xs" style={cardStyle}>
+              {/* Toolbar (shows controls when image is selected) */}
               {previewUrl && (
-                <div className="flex items-center gap-2">
-                  {/* View Mode Switcher (Original / Grad-CAM / Split) */}
-                  {result?.heatmap_overlay && (
-                    <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b"
+                  style={{ borderColor: 'var(--border-main)' }}
+                >
+                  {result?.heatmap_overlay ? (
+                    <div className="flex items-center p-1 rounded-xl border text-xs" style={subtleCardStyle}>
                       <button
                         onClick={() => setViewMode('original')}
-                        className={`px-3 py-1 rounded-lg font-medium transition ${
+                        className="px-2.5 py-1 rounded-lg font-medium transition cursor-pointer"
+                        style={
                           viewMode === 'original'
-                            ? 'bg-slate-800 text-white shadow-sm'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
+                            ? { backgroundColor: 'var(--card-bg)', color: 'var(--text-main)' }
+                            : { color: 'var(--text-muted)' }
+                        }
                       >
-                        Original
+                        Normal View
                       </button>
                       <button
                         onClick={() => setViewMode('heatmap')}
-                        className={`px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition ${
-                          viewMode === 'heatmap'
-                            ? 'bg-gradient-to-r from-orange-600 to-rose-600 text-white shadow-sm'
-                            : 'text-slate-400 hover:text-slate-200'
+                        className={`px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 transition cursor-pointer ${
+                          viewMode === 'heatmap' ? 'bg-orange-600 text-white' : ''
                         }`}
+                        style={viewMode !== 'heatmap' ? { color: 'var(--text-muted)' } : undefined}
                       >
-                        <Flame className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-                        <span>Grad-CAM</span>
+                        <Flame className="w-3.5 h-3.5" />
+                        <span>Heatmap</span>
                       </button>
                       <button
                         onClick={() => setViewMode('split')}
-                        className={`px-3 py-1 rounded-lg font-medium transition ${
+                        className="px-2.5 py-1 rounded-lg font-medium transition cursor-pointer"
+                        style={
                           viewMode === 'split'
-                            ? 'bg-cyan-700 text-white shadow-sm'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
+                            ? { backgroundColor: 'var(--accent)', color: '#ffffff' }
+                            : { color: 'var(--text-muted)' }
+                        }
                       >
-                        Side-by-Side
+                        Compare
                       </button>
                     </div>
+                  ) : (
+                    <span className="text-xs font-bold" style={{ color: 'var(--text-main)' }}>
+                      Selected X-Ray
+                    </span>
                   )}
 
-                  {/* Zoom Controls */}
-                  <div className="flex items-center bg-slate-950 p-0.5 rounded-xl border border-slate-800 text-slate-400">
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex items-center p-0.5 rounded-lg border" style={subtleCardStyle}>
+                      <button
+                        onClick={() => setZoomLevel((z) => Math.max(z - 0.2, 0.8))}
+                        title="Zoom Out"
+                        className="p-1 cursor-pointer"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        <ZoomOut className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-[10px] font-mono px-1 font-bold" style={{ color: 'var(--text-main)' }}>
+                        {Math.round(zoomLevel * 100)}%
+                      </span>
+                      <button
+                        onClick={() => setZoomLevel((z) => Math.min(z + 0.2, 2.0))}
+                        title="Zoom In"
+                        className="p-1 cursor-pointer"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
                     <button
-                      onClick={() => setZoomLevel((z) => Math.max(z - 0.2, 0.8))}
-                      title="Zoom Out"
-                      className="p-1.5 hover:text-slate-200 transition"
+                      onClick={() => setInvertXray(!invertXray)}
+                      title="Invert Colors"
+                      className="px-2 py-1 text-xs rounded-lg border font-medium flex items-center gap-1 cursor-pointer"
+                      style={
+                        invertXray
+                          ? {
+                              backgroundColor: 'var(--accent-soft)',
+                              borderColor: 'var(--accent)',
+                              color: 'var(--accent-text)',
+                            }
+                          : {
+                              backgroundColor: 'var(--card-subtle)',
+                              borderColor: 'var(--border-main)',
+                              color: 'var(--text-muted)',
+                            }
+                      }
                     >
-                      <ZoomOut className="w-3.5 h-3.5" />
+                      <Sliders className="w-3 h-3" />
+                      <span>Invert</span>
                     </button>
-                    <span className="text-[10px] font-mono px-1 text-slate-300 font-bold">{Math.round(zoomLevel * 100)}%</span>
+
                     <button
-                      onClick={() => setZoomLevel((z) => Math.min(z + 0.2, 2.0))}
-                      title="Zoom In"
-                      className="p-1.5 hover:text-slate-200 transition"
+                      onClick={() => setShowInspectModal(true)}
+                      title="Full Screen"
+                      className="p-1.5 rounded-lg border cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--card-subtle)',
+                        borderColor: 'var(--border-main)',
+                        color: 'var(--text-main)',
+                      }}
                     >
-                      <ZoomIn className="w-3.5 h-3.5" />
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      onClick={resetAll}
+                      title="Remove"
+                      className="p-1.5 rounded-lg hover:text-rose-500 cursor-pointer"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
-
-                  {/* Invert LUT Button */}
-                  <button
-                    onClick={() => setInvertXray(!invertXray)}
-                    title="Invert Grayscale Contrast"
-                    className={`px-2.5 py-1 text-xs rounded-xl border font-medium transition flex items-center gap-1 ${
-                      invertXray
-                        ? 'bg-cyan-950 border-cyan-700 text-cyan-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <Sliders className="w-3 h-3" />
-                    <span>Invert</span>
-                  </button>
-
-                  {/* Fullscreen Inspect */}
-                  <button
-                    onClick={() => setShowInspectModal(true)}
-                    title="Expand View"
-                    className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition"
-                  >
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setSelectedFile(null);
-                      setPreviewUrl(null);
-                      setResult(null);
-                      setZoomLevel(1);
-                    }}
-                    title="Remove Image"
-                    className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-rose-400 transition"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
                 </div>
               )}
-            </div>
 
-            {/* Dropzone & Interactive Image Pane */}
-            <div
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
-              onClick={() => !previewUrl && fileInputRef.current?.click()}
-              className={`min-h-[410px] rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-6 transition relative overflow-hidden ${
-                previewUrl
-                  ? 'border-slate-800 bg-black/80'
-                  : 'border-slate-700/80 hover:border-cyan-500/70 bg-slate-950/50 hover:bg-slate-900/50 cursor-pointer'
-              }`}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
-              />
+              {/* Upload Dropzone / Viewer */}
+              <div
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleDrop}
+                onClick={() => !previewUrl && fileInputRef.current?.click()}
+                className={`min-h-[360px] rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-5 transition relative overflow-hidden ${
+                  previewUrl ? 'bg-[#05090c]' : 'cursor-pointer'
+                }`}
+                style={
+                  previewUrl
+                    ? { borderColor: 'var(--border-strong)' }
+                    : {
+                        backgroundColor: 'var(--card-subtle)',
+                        borderColor: 'var(--border-strong)',
+                      }
+                }
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
+                />
 
-              {previewUrl ? (
-                <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-                  {viewMode !== 'split' ? (
-                    <div
-                      className="relative max-h-[380px] flex items-center justify-center transition-transform duration-200"
-                      style={{ transform: `scale(${zoomLevel})` }}
-                    >
-                      {/* Underlying Radiograph */}
-                      <img
-                        src={previewUrl}
-                        alt="Chest X-Ray"
-                        className={`max-h-[370px] w-auto object-contain rounded-lg shadow-2xl transition duration-200 ${
-                          invertXray ? 'invert contrast-125' : ''
-                        }`}
-                      />
-
-                      {/* Grad-CAM Heatmap Blend */}
-                      {result?.pure_heatmap && viewMode === 'heatmap' && (
-                        <img
-                          src={result.pure_heatmap}
-                          alt="Grad-CAM Heatmap Overlay"
-                          style={{ opacity: heatmapOpacity / 100 }}
-                          className="absolute inset-0 max-h-[370px] w-full h-full object-contain rounded-lg pointer-events-none mix-blend-screen transition-opacity duration-150"
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    /* Side-by-Side Dual View */
-                    <div className="grid grid-cols-2 gap-4 w-full">
-                      <div className="flex flex-col items-center">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                          Original Radiograph
-                        </span>
+                {previewUrl ? (
+                  <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+                    {viewMode !== 'split' ? (
+                      <div
+                        className="relative max-h-[340px] flex items-center justify-center transition-transform duration-200"
+                        style={{ transform: `scale(${zoomLevel})` }}
+                      >
                         <img
                           src={previewUrl}
-                          alt="Original"
-                          className="max-h-[330px] w-auto object-contain rounded-lg border border-slate-800 bg-black"
+                          alt="Chest X-Ray"
+                          className={`max-h-[330px] w-auto object-contain rounded-lg transition duration-200 ${
+                            invertXray ? 'invert contrast-125' : ''
+                          }`}
                         />
+                        {result?.pure_heatmap && viewMode === 'heatmap' && (
+                          <img
+                            src={result.pure_heatmap}
+                            alt="Infection Heatmap"
+                            style={{ opacity: heatmapOpacity / 100 }}
+                            className="absolute inset-0 max-h-[330px] w-full h-full object-contain rounded-lg pointer-events-none mix-blend-screen transition-opacity duration-150"
+                          />
+                        )}
                       </div>
-                      <div className="flex flex-col items-center">
-                        <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                          <Flame className="w-3.5 h-3.5 text-amber-400" />
-                          Grad-CAM Infection Focus
-                        </span>
-                        <img
-                          src={result?.heatmap_overlay || previewUrl}
-                          alt="Grad-CAM Overlay"
-                          className="max-h-[330px] w-auto object-contain rounded-lg border border-amber-900/60 bg-black"
-                        />
+                    ) : (
+                      <div className="grid grid-cols-2 gap-3 w-full">
+                        <div className="flex flex-col items-center">
+                          <span className="text-[11px] font-bold text-slate-300 mb-1.5">Original X-Ray</span>
+                          <img
+                            src={previewUrl}
+                            alt="Original"
+                            className="max-h-[300px] w-auto object-contain rounded-lg border border-slate-800 bg-black"
+                          />
+                        </div>
+                        <div className="flex flex-col items-center">
+                          <span className="text-[11px] font-bold text-amber-400 mb-1.5 flex items-center gap-1">
+                            <Flame className="w-3.5 h-3.5" /> Affected Areas
+                          </span>
+                          <img
+                            src={result?.heatmap_overlay || previewUrl}
+                            alt="Heatmap"
+                            className="max-h-[300px] w-auto object-contain rounded-lg border border-amber-900/60 bg-black"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {analyzing && (
-                    <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center rounded-lg">
-                      <div className="w-16 h-16 rounded-full border-4 border-cyan-500/20 border-t-cyan-400 animate-spin mb-3"></div>
-                      <p className="text-sm font-bold text-cyan-300 animate-pulse">Running Neural Inference & Grad-CAM...</p>
-                      <p className="text-xs text-slate-400 mt-1">Extracting Conv_1 class activation gradients</p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="flex flex-col items-center text-center max-w-sm">
-                  <div className="w-16 h-16 rounded-2xl bg-cyan-950/60 border border-cyan-800/50 text-cyan-400 flex items-center justify-center mb-3.5 shadow-lg shadow-cyan-950/50">
-                    <Upload className="w-7 h-7" />
+                    {analyzing && (
+                      <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center rounded-lg">
+                        <div
+                          className="w-12 h-12 rounded-full border-4 border-white/15 animate-spin mb-3"
+                          style={{ borderTopColor: 'var(--accent)' }}
+                        />
+                        <p className="text-sm font-bold text-white">Checking X-Ray...</p>
+                      </div>
+                    )}
                   </div>
-                  <p className="text-sm font-bold text-slate-200">Drag & drop Patient Chest X-Ray scan here</p>
-                  <p className="text-xs text-slate-400 mt-1.5">or browse from your local storage (JPEG, PNG, WEBP)</p>
-                  <div className="mt-4 flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-full bg-slate-800/90 text-[11px] text-slate-300 font-mono border border-slate-700/60">
-                      Standard Input: 150 × 150 Normalized
+                ) : (
+                  <div className="flex flex-col items-center text-center max-w-xs">
+                    <div
+                      className="w-14 h-14 rounded-2xl border flex items-center justify-center mb-3"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent-border)',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      <Upload className="w-6 h-6" />
+                    </div>
+                    <p className="text-sm font-bold" style={{ color: 'var(--text-main)' }}>
+                      Upload Chest X-Ray Photo
+                    </p>
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                      Click here or drop a JPG / PNG file
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Simple Heatmap Brightness Bar */}
+              {result?.pure_heatmap && viewMode === 'heatmap' && (
+                <div
+                  className="border p-3 rounded-xl flex flex-wrap items-center justify-between gap-3"
+                  style={subtleCardStyle}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Flame className="w-4 h-4 text-orange-500 shrink-0" />
+                    <span className="text-xs font-semibold" style={{ color: 'var(--text-main)' }}>
+                      Heatmap Brightness:
                     </span>
+                    <input
+                      type="range"
+                      min="10"
+                      max="100"
+                      value={heatmapOpacity}
+                      onChange={(e) => setHeatmapOpacity(Number(e.target.value))}
+                      className="w-28 accent-orange-500 cursor-pointer"
+                    />
+                    <span className="text-xs font-mono font-bold text-orange-500">{heatmapOpacity}%</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <span style={{ color: 'var(--text-muted)' }}>Healthy</span>
+                    <div className="w-24 h-2 rounded-full bg-gradient-to-r from-blue-600 via-yellow-400 to-red-600" />
+                    <span className={`font-bold ${isDark ? 'text-rose-400' : 'text-rose-600'}`}>Infected Area</span>
                   </div>
                 </div>
               )}
+
+              {/* Primary Action Row */}
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="px-4 py-2 text-xs font-semibold rounded-xl border transition cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--card-subtle)',
+                    borderColor: 'var(--border-main)',
+                    color: 'var(--text-main)',
+                  }}
+                >
+                  Browse File
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!selectedFile || analyzing}
+                  onClick={runDiagnosis}
+                  className="px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wide flex items-center gap-2 shadow-sm transition cursor-pointer disabled:cursor-not-allowed"
+                  style={
+                    !selectedFile || analyzing
+                      ? {
+                          backgroundColor: 'var(--input-bg)',
+                          color: 'var(--text-soft)',
+                          border: `1px solid var(--border-main)`,
+                        }
+                      : {
+                          background: `linear-gradient(135deg, var(--accent), var(--accent-secondary))`,
+                          color: '#ffffff',
+                        }
+                  }
+                >
+                  <Zap className="w-4 h-4" />
+                  <span>{analyzing ? 'Checking...' : 'Check X-Ray'}</span>
+                </button>
+              </div>
             </div>
 
-            {/* Heatmap Opacity & Controls Bar */}
-            {result?.pure_heatmap && viewMode === 'heatmap' && (
-              <div className="bg-slate-950/80 border border-slate-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-4 shadow-inner">
-                <div className="flex items-center gap-3">
-                  <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-300">Heatmap Intensity:</span>
-                  <input
-                    type="range"
-                    min="10"
-                    max="100"
-                    value={heatmapOpacity}
-                    onChange={(e) => setHeatmapOpacity(Number(e.target.value))}
-                    className="w-36 accent-orange-500 cursor-pointer"
-                  />
-                  <span className="text-xs font-mono text-orange-400 font-bold">{heatmapOpacity}%</span>
+            {/* Sample Images */}
+            {samples.length > 0 && (
+              <div className="border rounded-2xl p-4 shadow-2xs" style={cardStyle}>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: 'var(--text-main)' }}>
+                    <Sparkles className="w-4 h-4 text-amber-500" />
+                    Try a Sample X-Ray
+                  </span>
                 </div>
 
-                {/* Heatmap Spectrum Legend */}
-                <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                  <span className="text-slate-400">Healthy Aeration</span>
-                  <div className="w-28 h-2.5 rounded-full bg-gradient-to-r from-blue-600 via-yellow-400 to-red-600 border border-slate-700"></div>
-                  <span className="font-bold text-rose-400">Consolidation Focus</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {samples.map((sample) => (
+                    <button
+                      key={sample.id}
+                      onClick={() => loadSample(sample)}
+                      className="group border p-2 rounded-xl transition text-left flex flex-col gap-1.5 cursor-pointer hover:scale-[1.02]"
+                      style={subtleCardStyle}
+                    >
+                      <div className="w-full h-20 rounded-lg overflow-hidden bg-black relative">
+                        <img
+                          src={sample.url}
+                          alt={sample.title}
+                          className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition"
+                        />
+                        <span
+                          className={`absolute top-1 right-1 text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                            sample.type === 'PNEUMONIA'
+                              ? 'bg-rose-950/95 text-rose-300'
+                              : 'bg-emerald-950/95 text-emerald-300'
+                          }`}
+                        >
+                          {sample.type === 'PNEUMONIA' ? 'Infected' : 'Normal'}
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold truncate w-full" style={{ color: 'var(--text-main)' }}>
+                        {sample.title}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
-
-            {/* Action Bar */}
-            <div className="flex items-center justify-between pt-1">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition"
-              >
-                Choose Local Scan
-              </button>
-
-              <button
-                type="button"
-                disabled={!selectedFile || analyzing}
-                onClick={runDiagnosis}
-                className={`px-6 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl transition duration-200 ${
-                  !selectedFile || analyzing
-                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/50'
-                    : 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white shadow-cyan-600/30 active:scale-95'
-                }`}
-              >
-                <Zap className="w-4 h-4" />
-                <span>{analyzing ? 'Analyzing Scan...' : 'Run Deep AI Analysis'}</span>
-              </button>
-            </div>
           </div>
 
-          {/* Sample Images Section */}
-          {samples.length > 0 && (
-            <div className="bg-slate-900/70 border border-slate-800/90 rounded-2xl p-4.5 shadow-lg shadow-black/20">
-              <div className="flex items-center justify-between mb-3.5">
-                <span className="text-xs font-bold text-slate-200 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-400" />
-                  Pre-Loaded Clinical Test Scans (Click to Test Instantly)
-                </span>
-                <span className="text-[11px] text-slate-400 font-mono bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-                  {samples.length} Scans Available
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                {samples.map((sample) => (
-                  <button
-                    key={sample.id}
-                    onClick={() => loadSample(sample)}
-                    className="group border border-slate-800/90 hover:border-cyan-500/70 bg-slate-950/70 hover:bg-slate-900 p-2.5 rounded-xl transition text-left flex flex-col gap-2 shadow-xs hover:shadow-cyan-950/30"
-                  >
-                    <div className="w-full h-22 rounded-lg overflow-hidden bg-black flex items-center justify-center relative">
-                      <img
-                        src={sample.url}
-                        alt={sample.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300 opacity-80 group-hover:opacity-100"
-                      />
-                      <span
-                        className={`absolute top-1.5 right-1.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded ${
-                          sample.type === 'PNEUMONIA'
-                            ? 'bg-rose-950/95 text-rose-300 border border-rose-800/80'
-                            : 'bg-emerald-950/95 text-emerald-300 border border-emerald-800/80'
-                        }`}
-                      >
-                        {sample.type}
-                      </span>
-                    </div>
-                    <span className="text-xs font-semibold text-slate-300 truncate w-full group-hover:text-cyan-300 transition">
-                      {sample.title}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right Column: AI Diagnostics & Findings (5 cols) */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          {error && (
-            <div className="bg-rose-950/50 border border-rose-800/80 text-rose-200 p-4 rounded-2xl flex items-start gap-3 shadow-lg">
-              <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-rose-300">Processing Error</p>
-                <p className="text-xs text-rose-200/90 mt-1">{error}</p>
-              </div>
-            </div>
-          )}
-
-          {result ? (
-            <div className="flex flex-col gap-5">
-              {/* Primary Diagnostic Banner */}
+          {/* RIGHT: SIMPLE RESULT OR HOW-IT-WORKS PANEL (5 cols) */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            {error && (
               <div
-                className={`border rounded-2xl p-5 relative overflow-hidden shadow-2xl ${
-                  result.prediction === 'PNEUMONIA'
-                    ? 'bg-gradient-to-b from-rose-950/70 to-slate-900 border-rose-800/70 shadow-rose-950/20'
-                    : 'bg-gradient-to-b from-emerald-950/70 to-slate-900 border-emerald-800/70 shadow-emerald-950/20'
+                className={`border p-4 rounded-2xl flex items-start gap-3 ${
+                  isDark
+                    ? 'bg-rose-950/50 border-rose-800/80 text-rose-200'
+                    : 'bg-rose-50 border-rose-200 text-rose-900'
                 }`}
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                    Automated Neural Diagnosis
-                  </span>
-                  <span
-                    className={`text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm ${
-                      result.prediction === 'PNEUMONIA'
-                        ? 'bg-rose-900/70 text-rose-300 border border-rose-700/70'
-                        : 'bg-emerald-900/70 text-emerald-300 border border-emerald-700/70'
-                    }`}
-                  >
-                    {result.risk_level} Risk
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3.5 my-2.5">
-                  {result.prediction === 'PNEUMONIA' ? (
-                    <div className="w-13 h-13 rounded-2xl bg-rose-900/60 border border-rose-700 flex items-center justify-center text-rose-400 shadow-lg shadow-rose-950/50">
-                      <AlertTriangle className="w-8 h-8" />
-                    </div>
-                  ) : (
-                    <div className="w-13 h-13 rounded-2xl bg-emerald-900/60 border border-emerald-700 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-950/50">
-                      <CheckCircle2 className="w-8 h-8" />
-                    </div>
-                  )}
-
-                  <div>
-                    <h3 className="text-2xl font-black tracking-tight text-white">
-                      {result.prediction === 'PNEUMONIA' ? 'Pneumonia Detected' : 'Normal / Clear Lungs'}
-                    </h3>
-                    <p className="text-xs text-slate-300 mt-0.5">
-                      Confidence Level: <span className="font-mono font-black text-cyan-300">{result.confidence}%</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Probability Breakdown Progress Bars */}
-                <div className="mt-5 space-y-3.5 pt-4.5 border-t border-slate-800/80">
-                  <div>
-                    <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-slate-300 font-semibold">Pneumonia Probability</span>
-                      <span className="font-mono font-bold text-rose-400">
-                        {(result.probabilities.PNEUMONIA * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden p-0.5">
-                      <div
-                        className="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 rounded-full transition-all duration-700"
-                        style={{ width: `${result.probabilities.PNEUMONIA * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-slate-300 font-semibold">Normal Radiograph Probability</span>
-                      <span className="font-mono font-bold text-emerald-400">
-                        {(result.probabilities.NORMAL * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden p-0.5">
-                      <div
-                        className="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-700"
-                        style={{ width: `${result.probabilities.NORMAL * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-                  <span>Latency: {result.inference_time_ms} ms</span>
-                  <span className="flex items-center gap-1 text-amber-400 font-semibold">
-                    <Flame className="w-3.5 h-3.5" /> Grad-CAM Active
-                  </span>
-                </div>
+                <AlertTriangle className={`w-5 h-5 shrink-0 ${isDark ? 'text-rose-400' : 'text-rose-600'}`} />
+                <p className="text-xs">{error}</p>
               </div>
+            )}
 
-              {/* Explainable AI / Grad-CAM Card */}
-              {result.heatmap_overlay && (
-                <div className="bg-slate-900/70 border border-slate-800/90 rounded-2xl p-4.5 shadow-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
-                      <Flame className="w-4 h-4 text-orange-400" />
-                      Explainable AI (Grad-CAM Activation)
-                    </h4>
-                    <span className="text-[10px] text-slate-500 font-mono bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-                      Target: Conv_1 Feature Map
+            {result ? (
+              <div className="flex flex-col gap-4">
+                {/* Main Result Card */}
+                <div
+                  className={`border rounded-2xl p-5 shadow-sm ${
+                    result.prediction === 'PNEUMONIA'
+                      ? isDark
+                        ? 'bg-gradient-to-b from-rose-950/75 to-slate-900 border-rose-800/70'
+                        : 'bg-gradient-to-b from-rose-50 to-white border-rose-200'
+                      : isDark
+                        ? 'bg-gradient-to-b from-emerald-950/75 to-slate-900 border-emerald-800/70'
+                        : 'bg-gradient-to-b from-emerald-50 to-white border-emerald-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                      Scan Result
+                    </span>
+                    <span
+                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
+                        result.prediction === 'PNEUMONIA'
+                          ? isDark
+                            ? 'bg-rose-900/70 text-rose-300 border-rose-700'
+                            : 'bg-rose-100 text-rose-700 border-rose-300'
+                          : isDark
+                            ? 'bg-emerald-900/70 text-emerald-300 border-emerald-700'
+                            : 'bg-emerald-100 text-emerald-700 border-emerald-300'
+                      }`}
+                    >
+                      {result.risk_level} Risk
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Colored heat contours pinpoint where the convolutional neural network detected pulmonary opacities. 
-                    Warm spectrum (Red/Yellow) highlights dense consolidation foci.
-                  </p>
-                </div>
-              )}
 
-              {/* Clinical Summary & Recommendations */}
-              <div className="bg-slate-900/70 border border-slate-800/90 rounded-2xl p-5 space-y-4 shadow-lg">
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2 flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-cyan-400" />
-                    Radiological Impression
-                  </h4>
-                  <p className="text-xs leading-relaxed text-slate-200 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/70">
-                    {result.summary}
-                  </p>
-                </div>
-
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5 flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-blue-400" />
-                    Suggested Clinical Next Steps
-                  </h4>
-                  <ul className="space-y-2">
-                    {result.recommendations.map((rec, idx) => (
-                      <li
-                        key={idx}
-                        className="text-xs text-slate-300 bg-slate-950/50 border border-slate-800/60 p-2.5 rounded-xl flex items-start gap-2.5"
+                  <div className="flex items-center gap-3.5 my-2">
+                    {result.prediction === 'PNEUMONIA' ? (
+                      <div
+                        className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${
+                          isDark
+                            ? 'bg-rose-900/60 border-rose-700 text-rose-400'
+                            : 'bg-rose-100 border-rose-300 text-rose-600'
+                        }`}
                       >
-                        <ChevronRight className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
-                        <span>{rec}</span>
-                      </li>
-                    ))}
-                  </ul>
+                        <AlertTriangle className="w-7 h-7" />
+                      </div>
+                    ) : (
+                      <div
+                        className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${
+                          isDark
+                            ? 'bg-emerald-900/60 border-emerald-700 text-emerald-400'
+                            : 'bg-emerald-100 border-emerald-300 text-emerald-600'
+                        }`}
+                      >
+                        <CheckCircle2 className="w-7 h-7" />
+                      </div>
+                    )}
+
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-black" style={{ color: 'var(--text-main)' }}>
+                        {result.prediction === 'PNEUMONIA' ? 'Pneumonia Found' : 'Lungs Look Normal'}
+                      </h3>
+                      <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                        Confidence:{' '}
+                        <span className="font-mono font-bold" style={{ color: 'var(--accent)' }}>
+                          {result.confidence}%
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Simple Probability Bars */}
+                  <div className="mt-4 space-y-3 pt-4 border-t" style={{ borderColor: 'var(--border-main)' }}>
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="font-semibold" style={{ color: 'var(--text-main)' }}>
+                          Pneumonia Chance
+                        </span>
+                        <span className={`font-mono font-bold ${isDark ? 'text-rose-400' : 'text-rose-600'}`}>
+                          {(result.probabilities.PNEUMONIA * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--input-bg)' }}>
+                        <div
+                          className="h-full bg-rose-500 rounded-full transition-all duration-700"
+                          style={{ width: `${result.probabilities.PNEUMONIA * 100}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="font-semibold" style={{ color: 'var(--text-main)' }}>
+                          Healthy Lung Chance
+                        </span>
+                        <span className={`font-mono font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                          {(result.probabilities.NORMAL * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--input-bg)' }}>
+                        <div
+                          className="h-full bg-emerald-500 rounded-full transition-all duration-700"
+                          style={{ width: `${result.probabilities.NORMAL * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Medical Disclaimer */}
-                <div className="text-[11px] text-slate-400 leading-normal p-3 rounded-xl bg-slate-950/60 border border-slate-800/60 flex items-start gap-2">
-                  <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                  <span>{result.disclaimer}</span>
+                {/* Short Explanation & Next Steps */}
+                <div className="border rounded-2xl p-4.5 space-y-4 shadow-2xs" style={cardStyle}>
+                  <div>
+                    <h4 className="text-xs font-bold mb-1.5 flex items-center gap-1.5" style={{ color: 'var(--text-main)' }}>
+                      <FileText className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                      Summary
+                    </h4>
+                    <p
+                      className="text-xs leading-relaxed p-3 rounded-xl border"
+                      style={{ ...subtleCardStyle, color: 'var(--text-main)' }}
+                    >
+                      {result.summary}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-bold mb-2 flex items-center gap-1.5" style={{ color: 'var(--text-main)' }}>
+                      <ShieldCheck className="w-4 h-4" style={{ color: 'var(--accent-secondary)' }} />
+                      Recommended Next Steps
+                    </h4>
+                    <ul className="space-y-1.5">
+                      {result.recommendations.slice(0, 3).map((rec, idx) => (
+                        <li
+                          key={idx}
+                          className="text-xs border p-2.5 rounded-xl flex items-start gap-2"
+                          style={{ ...subtleCardStyle, color: 'var(--text-main)' }}
+                        >
+                          <ChevronRight className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
+                          <span>{rec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div
+                    className="text-[11px] p-2.5 rounded-xl border flex items-start gap-2"
+                    style={{ ...subtleCardStyle, color: 'var(--text-muted)' }}
+                  >
+                    <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>AI screening help only. Please confirm with a doctor.</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            /* Empty State */
-            <div className="bg-slate-900/50 border border-slate-800/90 rounded-2xl p-8 flex flex-col items-center justify-center text-center min-h-[440px] shadow-lg">
-              <div className="w-16 h-16 rounded-2xl bg-slate-800/90 border border-slate-700/60 text-cyan-400 flex items-center justify-center mb-4 shadow-inner">
-                <Stethoscope className="w-8 h-8" />
+            ) : (
+              /* SIMPLE HOME GUIDE BEFORE SCAN */
+              <div className="border rounded-2xl p-6 flex flex-col justify-between gap-5 shadow-2xs h-full" style={cardStyle}>
+                <div>
+                  <div className="flex items-center gap-3 pb-4 border-b" style={{ borderColor: 'var(--border-main)' }}>
+                    <div
+                      className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent-border)',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      <HeartPulse className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-extrabold" style={{ color: 'var(--text-main)' }}>
+                        How It Works
+                      </h3>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        3 easy steps to check an X-Ray
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 space-y-3">
+                    <div className="flex items-center gap-3 p-3.5 rounded-xl border" style={subtleCardStyle}>
+                      <span
+                        className="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white shrink-0"
+                        style={{ backgroundColor: 'var(--accent)' }}
+                      >
+                        1
+                      </span>
+                      <p className="text-xs font-medium" style={{ color: 'var(--text-main)' }}>
+                        Upload an X-Ray image or choose a sample scan
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 p-3.5 rounded-xl border" style={subtleCardStyle}>
+                      <span
+                        className="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white shrink-0"
+                        style={{ backgroundColor: 'var(--accent-secondary)' }}
+                      >
+                        2
+                      </span>
+                      <p className="text-xs font-medium" style={{ color: 'var(--text-main)' }}>
+                        Click <strong>Check X-Ray</strong> to run the AI scan
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 p-3.5 rounded-xl border" style={subtleCardStyle}>
+                      <span className="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white bg-orange-600 shrink-0">
+                        3
+                      </span>
+                      <p className="text-xs font-medium" style={{ color: 'var(--text-main)' }}>
+                        See the result &amp; red heatmap showing affected spots
+                      </p>
+                    </div>
+                  </div>
+
+                  {samples.length > 0 && (
+                    <div className="mt-5 pt-4 border-t" style={{ borderColor: 'var(--border-main)' }}>
+                      <p className="text-xs font-bold mb-2.5" style={{ color: 'var(--text-muted)' }}>
+                        Quick Demo:
+                      </p>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {samples.slice(0, 2).map((sample) => (
+                          <button
+                            key={sample.id}
+                            type="button"
+                            onClick={() => loadSample(sample)}
+                            className="px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition hover:scale-[1.02] cursor-pointer"
+                            style={{
+                              backgroundColor: 'var(--accent-soft)',
+                              borderColor: 'var(--accent-border)',
+                              color: 'var(--accent-text)',
+                            }}
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>{sample.type === 'PNEUMONIA' ? 'Try Pneumonia' : 'Try Normal'}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  className="text-[11px] p-3 rounded-xl border flex items-start gap-2"
+                  style={{ ...subtleCardStyle, color: 'var(--text-muted)' }}
+                >
+                  <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
+                  <span>For screening support only. Always verify results with a qualified doctor.</span>
+                </div>
               </div>
-              <h3 className="text-base font-bold text-slate-200">Awaiting Radiograph Input</h3>
-              <p className="text-xs text-slate-400 max-w-xs mt-2 leading-relaxed">
-                Upload a chest X-Ray from your device or pick a pre-loaded sample on the left to initiate transfer learning evaluation and Grad-CAM infection localization.
-              </p>
-              <div className="mt-6 flex flex-col gap-2.5 w-full max-w-xs text-left">
-                <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Class-balanced MobileNetV2 (87.5% Acc, 0.95 AUC)</span>
-                </div>
-                <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
-                  <Flame className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Grad-CAM Explainable AI Heatmap localization</span>
-                </div>
-                <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
-                  <Printer className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>Instant Printable Clinical Diagnostic Report</span>
-                </div>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </main>
 
-      {/* Modern Hospital AI Platform Footer */}
-      <footer className="border-t border-slate-800/90 bg-slate-950/90 text-slate-400 mt-auto pt-10 pb-8 px-6 no-print">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand & Mission */}
-          <div className="space-y-3 md:col-span-1">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-white">
-                <Activity className="w-4 h-4" />
-              </div>
-              <span className="font-extrabold text-base text-slate-100 tracking-tight">PneumoScan AI</span>
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Empowering clinical workflows with transparent thoracic deep learning models, real-time Grad-CAM localization, and automated diagnostic reports.
-            </p>
-            <div className="flex items-center gap-2 pt-1 text-xs text-cyan-400 font-medium">
-              <ShieldCheck className="w-4 h-4" />
-              <span>HIPAA & DICOM Workflow Ready</span>
-            </div>
+      {/* SIMPLE CLEAN FOOTER */}
+      <footer
+        className="border-t mt-auto py-5 px-6 no-print transition-colors duration-300"
+        style={{
+          backgroundColor: 'var(--footer-bg)',
+          borderColor: 'var(--border-main)',
+          color: 'var(--text-muted)',
+        }}
+      >
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-2">
+            <HeartPulse className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+            <span className="font-bold" style={{ color: 'var(--text-main)' }}>
+              PneumoScan AI
+            </span>
+            <span>• Chest X-Ray Screening Tool</span>
           </div>
 
-          {/* Architecture & AI Specs */}
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-              Deep Learning Architecture
-            </h4>
-            <ul className="text-xs text-slate-400 space-y-1.5">
-              <li>• Backbone: MobileNetV2 (ImageNet Pre-trained)</li>
-              <li>• Target Layer: Conv_1 Feature Maps</li>
-              <li>• Optimization: Class-Balanced Cross-Entropy</li>
-              <li>• Input Resolution: 150 × 150 × 3 (Normalized)</li>
-              <li>• Model Size: 11.5 MB HDF5 Checkpoint</li>
-            </ul>
-          </div>
-
-          {/* Dataset & Benchmark Metrics */}
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
-              <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />
-              Clinical Benchmarks
-            </h4>
-            <ul className="text-xs text-slate-400 space-y-1.5">
-              <li>• Benchmark AUC-ROC: <strong className="text-slate-200 font-mono">0.9502</strong></li>
-              <li>• Test Accuracy: <strong className="text-slate-200 font-mono">87.50%</strong></li>
-              <li>• Pneumonia Recall: <strong className="text-slate-200 font-mono">93.0%</strong></li>
-              <li>• Dataset: Kaggle Chest X-Ray (5,840 Scans)</li>
-              <li>• Split: 71.5% Train / 17.9% Val / 10.7% Test</li>
-            </ul>
-          </div>
-
-          {/* Quick Actions & Help */}
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
-              <FileCheck className="w-3.5 h-3.5 text-blue-400" />
-              Clinical Governance
-            </h4>
-            <p className="text-[11px] text-slate-400 leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800/60">
-              This software is designed as an assistive diagnostic support system for radiologists and physicians. 
-              Final medical assessment must always be made by a licensed healthcare professional.
-            </p>
+          <div className="flex flex-wrap items-center gap-4">
             <button
               onClick={() => setShowMetricsModal(true)}
-              className="text-xs text-cyan-400 hover:text-cyan-300 font-medium flex items-center gap-1 transition"
+              className="font-semibold cursor-pointer hover:underline"
+              style={{ color: 'var(--accent-text)' }}
             >
-              <span>View Training Validation Graphs</span>
-              <ChevronRight className="w-3 h-3" />
+              View Model Accuracy Charts
             </button>
-          </div>
-        </div>
-
-        {/* Bottom Footer Bar */}
-        <div className="max-w-7xl mx-auto pt-6 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            © {new Date().getFullYear()} PneumoScan AI Lab. Developed with DeepMind Antigravity & TensorFlow.
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              Localhost Encrypted Session
+            <span className="flex items-center gap-1 font-mono text-[11px]">
+              {isDark ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+              {activeTheme.name}
             </span>
-            <span>•</span>
-            <span className="font-mono text-slate-400">Build: v2.2-prod</span>
           </div>
         </div>
       </footer>
 
       {/* Model Performance Modal */}
       {showMetricsModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 flex flex-col gap-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            className="border rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 flex flex-col gap-5 shadow-2xl"
+            style={cardStyle}
+          >
+            <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--border-main)' }}>
               <div className="flex items-center gap-2.5">
-                <BarChart3 className="w-5 h-5 text-cyan-400" />
-                <h3 className="text-lg font-bold text-white">Model Training & Verification Metrics</h3>
+                <BarChart3 className="w-5 h-5" style={{ color: 'var(--accent)' }} />
+                <h3 className="text-lg font-bold" style={{ color: 'var(--text-main)' }}>
+                  AI Model Accuracy &amp; Test Charts
+                </h3>
               </div>
               <button
                 onClick={() => setShowMetricsModal(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition"
+                className="p-1.5 rounded-lg transition cursor-pointer"
+                style={{ color: 'var(--text-muted)' }}
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Performance Stat Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-slate-950/70 border border-slate-800/80 p-3 rounded-xl">
-                <p className="text-[11px] text-slate-400">Final Test Accuracy</p>
-                <p className="text-xl font-extrabold text-cyan-400 font-mono mt-0.5">87.50%</p>
+              <div className="border p-3 rounded-xl" style={subtleCardStyle}>
+                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Test Accuracy</p>
+                <p className="text-xl font-extrabold font-mono mt-0.5" style={{ color: 'var(--accent)' }}>87.50%</p>
               </div>
-              <div className="bg-slate-950/70 border border-slate-800/80 p-3 rounded-xl">
-                <p className="text-[11px] text-slate-400">ROC-AUC Score</p>
-                <p className="text-xl font-extrabold text-emerald-400 font-mono mt-0.5">0.9502</p>
+              <div className="border p-3 rounded-xl" style={subtleCardStyle}>
+                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>ROC-AUC</p>
+                <p className={`text-xl font-extrabold font-mono mt-0.5 ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>0.9502</p>
               </div>
-              <div className="bg-slate-950/70 border border-slate-800/80 p-3 rounded-xl">
-                <p className="text-[11px] text-slate-400">Normal Recall</p>
-                <p className="text-xl font-extrabold text-blue-400 font-mono mt-0.5">79.0%</p>
+              <div className="border p-3 rounded-xl" style={subtleCardStyle}>
+                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Pneumonia Recall</p>
+                <p className={`text-xl font-extrabold font-mono mt-0.5 ${isDark ? 'text-sky-400' : 'text-sky-700'}`}>93.0%</p>
               </div>
-              <div className="bg-slate-950/70 border border-slate-800/80 p-3 rounded-xl">
-                <p className="text-[11px] text-slate-400">Test Loss</p>
-                <p className="text-xl font-extrabold text-amber-400 font-mono mt-0.5">0.2828</p>
-              </div>
-            </div>
-
-            {/* Plots Display */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                Evaluation Curves & Confusion Matrix
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-slate-950 p-2 rounded-xl border border-slate-800">
-                  <p className="text-xs font-semibold text-slate-300 mb-1.5">Training vs Validation Accuracy</p>
-                  <img
-                    src="/screenshots/training-accuracy.png"
-                    alt="Training Accuracy"
-                    className="w-full h-auto rounded-lg"
-                  />
-                </div>
-                <div className="bg-slate-950 p-2 rounded-xl border border-slate-800">
-                  <p className="text-xs font-semibold text-slate-300 mb-1.5">Training vs Validation Loss</p>
-                  <img
-                    src="/screenshots/training-loss.png"
-                    alt="Training Loss"
-                    className="w-full h-auto rounded-lg"
-                  />
-                </div>
-              </div>
-
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
-                <p className="text-xs font-semibold text-slate-300 mb-2 w-full text-left">
-                  Confusion Matrix (Test Evaluation)
-                </p>
-                <img
-                  src="/screenshots/confusion-matrix.png"
-                  alt="Confusion Matrix"
-                  className="max-h-[300px] w-auto rounded-lg"
-                />
+              <div className="border p-3 rounded-xl" style={subtleCardStyle}>
+                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Normal Recall</p>
+                <p className={`text-xl font-extrabold font-mono mt-0.5 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>79.0%</p>
               </div>
             </div>
 
-            <div className="pt-2 text-right">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-2 rounded-xl border" style={subtleCardStyle}>
+                <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--text-main)' }}>Accuracy Curve</p>
+                <img src="/screenshots/training-accuracy.png" alt="Training Accuracy" className="w-full h-auto rounded-lg" />
+              </div>
+              <div className="p-2 rounded-xl border" style={subtleCardStyle}>
+                <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--text-main)' }}>Loss Curve</p>
+                <img src="/screenshots/training-loss.png" alt="Training Loss" className="w-full h-auto rounded-lg" />
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl border flex flex-col items-center" style={subtleCardStyle}>
+              <p className="text-xs font-semibold mb-2 w-full text-left" style={{ color: 'var(--text-main)' }}>
+                Confusion Matrix (624 Test Scans)
+              </p>
+              <img src="/screenshots/confusion-matrix.png" alt="Confusion Matrix" className="max-h-[300px] w-auto rounded-lg" />
+            </div>
+
+            <div className="text-right">
               <button
                 onClick={() => setShowMetricsModal(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white transition cursor-pointer"
+                style={{ backgroundColor: 'var(--accent)' }}
               >
-                Close Metrics
+                Close
               </button>
             </div>
           </div>
@@ -941,12 +1244,12 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col p-6 items-center justify-center">
           <div className="w-full max-w-5xl flex items-center justify-between mb-4">
             <span className="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <Maximize2 className="w-4 h-4 text-cyan-400" />
-              High-Resolution Diagnostic Inspect Mode
+              <Maximize2 className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+              X-Ray Fullscreen View
             </span>
             <button
               onClick={() => setShowInspectModal(false)}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -954,36 +1257,35 @@ export default function App() {
           <div className="relative max-h-[80vh] flex items-center justify-center bg-black rounded-2xl border border-slate-800 p-4">
             <img
               src={viewMode === 'heatmap' && result?.heatmap_overlay ? result.heatmap_overlay : previewUrl}
-              alt="High Resolution Inspect"
+              alt="Fullscreen X-Ray"
               className={`max-h-[75vh] w-auto object-contain rounded-lg ${invertXray ? 'invert contrast-125' : ''}`}
             />
           </div>
         </div>
       )}
 
-      {/* PRINT-ONLY FORMAL MEDICAL REPORT */}
+      {/* PRINT-ONLY MEDICAL REPORT */}
       <div className="hidden print:block p-8 bg-white text-black max-w-4xl mx-auto font-sans">
         <div className="border-b-2 border-slate-900 pb-4 mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-black tracking-tight text-slate-900">
-              PNEUMOSCAN AI MEDICAL RADIOLOGY REPORT
+              PNEUMOSCAN AI CHEST X-RAY REPORT
             </h1>
-            <p className="text-xs text-slate-600">Department of Diagnostic Imaging & Pulmonary Medicine</p>
+            <p className="text-xs text-slate-600">Automated Pneumonia Screening Summary</p>
           </div>
           <div className="text-right text-xs text-slate-600">
-            <p className="font-bold text-slate-900">CONFIDENTIAL MEDICAL DOCUMENT</p>
-            <p>Report Date: {new Date().toLocaleDateString()}</p>
+            <p className="font-bold text-slate-900">SCREENING REPORT</p>
+            <p>Date: {new Date().toLocaleDateString()}</p>
           </div>
         </div>
 
-        {/* Patient Details */}
         <div className="grid grid-cols-4 gap-4 p-4 bg-slate-100 rounded-lg text-xs mb-6">
           <div>
             <span className="text-slate-500 block">Patient ID:</span>
             <span className="font-bold text-slate-900">{patient.id}</span>
           </div>
           <div>
-            <span className="text-slate-500 block">Patient Name:</span>
+            <span className="text-slate-500 block">Name:</span>
             <span className="font-bold text-slate-900">{patient.name}</span>
           </div>
           <div>
@@ -991,15 +1293,14 @@ export default function App() {
             <span className="font-bold text-slate-900">{patient.age} Y / {patient.gender}</span>
           </div>
           <div>
-            <span className="text-slate-500 block">Scan Protocol:</span>
-            <span className="font-bold text-slate-900">Chest PA Radiograph</span>
+            <span className="text-slate-500 block">Scan Type:</span>
+            <span className="font-bold text-slate-900">Chest X-Ray</span>
           </div>
         </div>
 
-        {/* X-Ray Image and Grad-CAM Heatmap Side-by-Side in Report */}
         <div className="grid grid-cols-2 gap-6 mb-6">
           <div>
-            <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Original Chest Radiograph</h3>
+            <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Original X-Ray</h3>
             {previewUrl && (
               <img
                 src={previewUrl}
@@ -1008,15 +1309,12 @@ export default function App() {
               />
             )}
           </div>
-
           <div>
-            <h3 className="text-xs font-bold uppercase text-slate-800 mb-2 flex items-center gap-1">
-              <span>Grad-CAM Activation Heatmap</span>
-            </h3>
+            <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Affected Area Heatmap</h3>
             {result?.heatmap_overlay ? (
               <img
                 src={result.heatmap_overlay}
-                alt="Grad-CAM Heatmap"
+                alt="Heatmap"
                 className="w-full h-64 object-contain border border-amber-400 rounded p-1 bg-black"
               />
             ) : (
@@ -1031,38 +1329,32 @@ export default function App() {
           </div>
         </div>
 
-        {/* Prediction Assessment Box */}
         <div className="mb-6">
-          <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Automated AI Assessment</h3>
           <div
-            className={`p-4 rounded-lg border-2 mb-4 ${
+            className={`p-4 rounded-lg border-2 ${
               result?.prediction === 'PNEUMONIA'
                 ? 'border-red-600 bg-red-50 text-red-950'
                 : 'border-green-600 bg-green-50 text-green-950'
             }`}
           >
             <div className="text-sm font-black uppercase">
-              {result?.prediction === 'PNEUMONIA' ? 'PNEUMONIA DETECTED' : 'NORMAL (NO PNEUMONIA)'}
+              {result?.prediction === 'PNEUMONIA' ? 'PNEUMONIA FOUND' : 'LUNGS LOOK NORMAL'}
             </div>
             <div className="text-xs mt-1">
-              Confidence Score: <strong>{result?.confidence}%</strong> • Risk Category: <strong>{result?.risk_level} Risk</strong>
-            </div>
-            <div className="text-xs mt-1">
-              Architecture: MobileNetV2 (Balanced) • Test Accuracy: 87.50% • ROC-AUC: 0.9502
+              Confidence: <strong>{result?.confidence}%</strong> • Risk Level: <strong>{result?.risk_level} Risk</strong>
             </div>
           </div>
         </div>
 
-        {/* Clinical Summary & Recommendations */}
         <div className="mb-6">
-          <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Radiological Impression</h3>
+          <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Summary</h3>
           <p className="text-xs text-slate-800 leading-relaxed p-3 bg-slate-50 rounded border border-slate-200">
             {result?.summary}
           </p>
         </div>
 
         <div className="mb-8">
-          <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Suggested Clinical Actions</h3>
+          <h3 className="text-xs font-bold uppercase text-slate-800 mb-2">Suggested Next Steps</h3>
           <ul className="list-disc list-inside text-xs text-slate-700 space-y-1">
             {result?.recommendations.map((rec, i) => (
               <li key={i}>{rec}</li>
@@ -1070,20 +1362,16 @@ export default function App() {
           </ul>
         </div>
 
-        {/* Doctor Signature Block */}
         <div className="border-t-2 border-slate-300 pt-6 mt-12 grid grid-cols-2 gap-8 text-xs">
           <div>
-            <p className="text-slate-500 mb-8">Reviewing Radiologist / Physician Signature:</p>
+            <p className="text-slate-500 mb-8">Doctor Signature:</p>
             <div className="border-b border-slate-400 w-48 mb-1"></div>
             <p className="font-bold text-slate-900">Dr. _________________________</p>
-            <p className="text-[10px] text-slate-500">M.D. Radiodiagnosis</p>
           </div>
           <div className="text-right text-[10px] text-slate-500">
-            <p className="font-semibold text-slate-700 mb-1">NOTICE & MEDICAL DISCLAIMER:</p>
+            <p className="font-semibold text-slate-700 mb-1">DISCLAIMER:</p>
             <p>
-              This report is generated by PneumoScan AI deep convolutional neural network with Grad-CAM feature localization.
-              Findings must be interpreted in conjunction with complete clinical history,
-              physical examination, and other laboratory investigations.
+              This AI report is for screening assistance only. Final diagnosis must be made by a licensed physician.
             </p>
           </div>
         </div>
