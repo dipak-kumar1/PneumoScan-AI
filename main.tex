@@ -1,0 +1,537 @@
+\documentclass[12pt,a4paper]{report}
+
+% ----------------------------------------------------
+% PACKAGES
+% ----------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,top=1in,bottom=1in,left=1.25in,right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{tabularx}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\setstretch{1.3}
+
+% ----------------------------------------------------
+% DOCUMENT BEGINS
+% ----------------------------------------------------
+\begin{document}
+
+% ----------------------------------------------------
+% PAGE 1: TITLE PAGE
+% ----------------------------------------------------
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+
+{\LARGE \textbf{A REPORT OF ONE MONTH INDUSTRIAL\\TRAINING}}\\[0.4cm]
+{\large at}\\[0.4cm]
+{\Large \textbf{A2IT InternEdge}}\\[0.8cm]
+
+{\small SUBMITTED IN PARTIAL FULFILLMENT OF THE REQUIREMENT FOR THE\\AWARD OF THE DEGREE OF}\\[0.6cm]
+
+{\Large \textbf{BACHELOR OF TECHNOLOGY}}\\[0.3cm]
+{\large \textbf{(Information Technology)}}\\[1.0cm]
+
+% College Logo
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4.5cm,height=4.5cm,keepaspectratio]{gndec new logo.png}
+\end{figure}
+
+\vspace{0.8cm}
+{\large \textbf{JUNE JULY 2026}}\\[1.0cm]
+
+{\small SUBMITTED BY:}\\[0.3cm]
+{\large \textbf{ANAND RAJ}}\\[0.2cm]
+{\textbf{URN: 2302957}}\\[1.0cm]
+
+{\small \textbf{DEPARTMENT OF INFORMATION TECHNOLOGY}}\\[0.2cm]
+{\normalsize \textbf{GURU NANAK DEV ENGINEERING COLLEGE, LUDHIANA}}\\[0.2cm]
+{\footnotesize (An Autonomous College Under UGC ACT)}
+
+\vfill
+\end{titlepage}
+
+% ----------------------------------------------------
+% ROMAN PAGE NUMBERING FOR FRONTMATTER
+% ----------------------------------------------------
+\pagenumbering{roman}
+
+% ----------------------------------------------------
+% PAGE 2: CERTIFICATE BY COMPANY (Page i)
+% ----------------------------------------------------
+\newpage
+\chapter*{Certificate by Company}
+\thispagestyle{plain}
+\vspace{1cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=0.65\textheight,keepaspectratio]{A2IT ML certificate.jpeg}
+\end{figure}
+
+\vfill
+\begin{center}
+    \textit{Company Training Certificate Verified and Accepted}
+\end{center}
+
+% ----------------------------------------------------
+% PAGE 3: CANDIDATE'S DECLARATION (Page ii)
+% ----------------------------------------------------
+\newpage
+\begin{center}
+    {\large \textbf{GURU NANAK DEV ENGINEERING COLLEGE}}\\[0.2cm]
+    {\large \textbf{LUDHIANA}}\\[1.2cm]
+    {\Large \textbf{CANDIDATE’S DECLARATION}}
+\end{center}
+
+\vspace{1cm}
+\noindent I, \textbf{ANAND RAJ}, hereby declare that the training work titled \textbf{“Python with Artificial Intelligence and Machine Learning”}, which is being presented in this report, is the original outcome of my one-month industrial training completed at \textbf{A2IT InternEdge, Mohali}, from \textbf{22nd June to 22nd July, 2026}, in partial fulfillment of the requirements for the award of the degree of \textbf{Bachelor of Technology (Information Technology)} at \textbf{Guru Nanak Dev Engineering College, Ludhiana}.
+
+\vspace{2.5cm}
+\begin{flushright}
+    \textbf{Signature of Student}
+\end{flushright}
+
+\vspace{2cm}
+\noindent The one-month industrial training Viva Examination of \textbf{ANAND RAJ} has been held on \underline{\hspace{4cm}} and accepted.
+
+\vspace{2.5cm}
+\noindent \textbf{Signature of Internal Examiner} \hfill \textbf{Signature of External Examiner}
+
+% ----------------------------------------------------
+% PAGE 4: ABSTRACT (Page iii)
+% ----------------------------------------------------
+\newpage
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report presents the work completed during my one-month TR-103 industrial training at \textbf{A2IT InternEdge, Mohali}, from \textbf{25th June to 25th July, 2026}. The training focused on \textbf{Python Programming}, \textbf{Artificial Intelligence (AI)}, \textbf{Machine Learning (ML)}, and \textbf{Deep Learning (DL)}, combining theoretical foundations with practical engineering implementation.
+
+During the training, I gained extensive experience with Python and industry-standard numerical and deep learning libraries such as \textbf{NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn, and TensorFlow/Keras}. I also studied data preprocessing, exploratory data analysis (EDA), data augmentation, feature representations, handling acute class imbalances, supervised learning, and transfer learning in computer vision.
+
+As part of the training, a clinical-grade medical imaging solution was successfully engineered: \textbf{Chest X-Ray Pneumonia Classifier with Grad-CAM Explainable AI (PneumoScan AI)}. The project applies a transfer learning MobileNetV2 architecture with dynamic class weighting to classify anterior-posterior (AP) and posterior-anterior (PA) chest radiographs into Normal and Pneumonia. Furthermore, Gradient-weighted Class Activation Mapping (Grad-CAM) was integrated to localize pulmonary infiltrates via visual heatmaps, and a hospital-ready web workstation was developed using FastAPI and React.
+
+Overall, the training strengthened my programming proficiency, data analysis capabilities, and deep learning engineering skills. The knowledge acquired has established a robust foundation for my future academic research and professional career in the fields of Artificial Intelligence and Healthcare Data Science.
+
+% ----------------------------------------------------
+% PAGE 5: ACKNOWLEDGMENT (Page iv)
+% ----------------------------------------------------
+\newpage
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+
+I would like to express my sincere gratitude to \textbf{A2IT InternEdge, Mohali}, for providing me with the opportunity to undergo one-month industrial training from \textbf{25th June to 25th July, 2026}. The training provided valuable practical exposure to Python Programming, Artificial Intelligence (AI), Machine Learning (ML), and Deep Learning (DL).
+
+I am deeply thankful to my mentors and trainers at \textbf{A2IT InternEdge} for their constant guidance, encouragement, and technical support throughout the training. Their valuable suggestions, code reviews, and mentorship enabled me to successfully build and deploy a real-world medical imaging and Explainable AI project.
+
+I also express my heartfelt gratitude to the faculty members and training coordinators of \textbf{Guru Nanak Dev Engineering College, Ludhiana}, for their continuous encouragement and support in facilitating this valuable learning opportunity.
+
+I sincerely thank my fellow trainees, friends, and family members for their cooperation, motivation, and unwavering support throughout the training period.
+
+% ----------------------------------------------------
+% PAGES 6-9: TABLE OF CONTENTS, TABLES & FIGURES
+% ----------------------------------------------------
+\newpage
+\tableofcontents
+
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+
+\newpage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+
+% ----------------------------------------------------
+% ARABIC PAGE NUMBERING FOR MAIN CHAPTERS
+% ----------------------------------------------------
+\newpage
+\pagenumbering{arabic}
+
+% ----------------------------------------------------
+% CHAPTER 1: INTRODUCTION
+% ----------------------------------------------------
+\chapter{INTRODUCTION}
+
+Artificial Intelligence (AI) and Machine Learning (ML) are among the most rapidly growing fields in computer science, transforming industries by enabling computers to learn from empirical data and make high-confidence decisions. These technologies are widely used in healthcare, finance, agriculture, education, cybersecurity, transportation, and clinical diagnostics to solve complex real-world problems efficiently. Python has emerged as the premier programming language for AI, Deep Learning, and Computer Vision due to its clean syntax, extensive scientific libraries, and strong developer community.
+
+The primary objective of the training was to gain comprehensive practical knowledge of Python programming, machine learning, deep learning, and computer vision through the end-to-end implementation of real-world applied projects.
+
+During the training, I studied the complete machine learning lifecycle, including data acquisition, exploratory data analysis (EDA), image preprocessing, augmentation pipelines, addressing severe class imbalances, transfer learning architecture selection, training with convergence callbacks, rigorous statistical evaluation, and Explainable AI (XAI) integration. I also developed proficiency in using widely adopted Python libraries such as NumPy, Pandas, Matplotlib, Seaborn, Scikit-learn, and TensorFlow/Keras for building and validating neural networks.
+
+As part of the training, a practical, production-ready project was successfully designed and deployed: \textbf{Chest X-Ray Pneumonia Classifier with Grad-CAM Explainable AI (PneumoScan AI)}. This project provided invaluable hands-on experience in medical image classification, handling dataset skewness through balanced loss weighting, fine-tuning deep convolutional backbones (MobileNetV2), interpreting neural activations through gradient maps, and deploying deep learning pipelines via modern web frameworks (FastAPI and React).
+
+The training significantly enhanced my programming acumen, analytical rigor, and diagnostic problem-solving capabilities while providing direct exposure to industry-grade AI tools. It deepened my understanding of deploying intelligent computer vision systems in safety-critical clinical environments and prepared me for advanced research and career opportunities in Artificial Intelligence and Healthcare Technology.
+
+\section{Objectives}
+The main objectives of this project are:
+\begin{itemize}
+    \item To detect pneumonia from chest X-ray images using deep learning.
+    \item To balance the dataset to reduce false predictions.
+    \item To highlight infected lung areas using visual heatmaps.
+\end{itemize}
+
+\section{Scope}
+The scope of this industrial training covers the practical implementation of Artificial Intelligence, Deep Learning, and Computer Vision using Python. The knowledge and skills gained during this training can be widely applied in domains such as healthcare diagnostics, biomedical engineering, autonomous systems, security surveillance, and smart clinical decision-support systems.
+
+The project completed during the training demonstrates the practical application of deep convolutional neural networks and transfer learning for automated chest radiograph classification and infection localization. This training provides a strong foundation for higher studies, academic research, and professional careers in Artificial Intelligence, Medical Image Processing, Machine Learning Engineering, and Full-Stack AI Software Development.
+
+\section{Software/Hardware Tools Learned}
+During the industrial training, various software tools, programming languages, deep learning frameworks, and hardware resources were utilized to build and evaluate applied AI solutions. These tools provided direct exposure to industry-standard development workflows and facilitated an in-depth understanding of the end-to-end machine learning engineering lifecycle.
+
+\subsection{Software Tools}
+\begin{table}[H]
+\centering
+\caption{Software Tools Used During Training}
+\begin{tabular}{|p{4.5cm}|p{9.5cm}|}
+\hline
+\textbf{Software Tool} & \textbf{Purpose} \\ \hline
+Python 3.13 & Primary programming language used for AI, DL, and backend development. \\ \hline
+Jupyter Notebook & Interactive environment for exploratory data analysis and prototyping neural network models. \\ \hline
+Visual Studio Code (VS Code) & Source code editor used for full-stack engineering, scripting, and debugging. \\ \hline
+Git & Distributed version control system used for codebase management and version tracking. \\ \hline
+GitHub & Remote repository hosting and collaborative code management platform. \\ \hline
+FastAPI \& Node.js & High-performance asynchronous REST API framework and frontend tooling environment. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Python Libraries}
+\begin{table}[H]
+\centering
+\caption{Python Libraries Used During Training}
+\begin{tabular}{|p{4.5cm}|p{9.5cm}|}
+\hline
+\textbf{Library} & \textbf{Purpose} \\ \hline
+NumPy & Vectorized numerical computing and multidimensional array manipulation. \\ \hline
+Pandas & Structured data manipulation, splitting, and metadata analysis. \\ \hline
+Matplotlib \& Seaborn & Statistical data visualization, training curves, and confusion matrix heatmaps. \\ \hline
+Scikit-learn & Evaluation metrics, classification reports, and class weight computation. \\ \hline
+TensorFlow / Keras & Building, training, and fine-tuning deep convolutional neural networks and computing gradient tapes. \\ \hline
+Kagglehub & Automated programmatic fetching and caching of benchmark medical imaging datasets. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Hardware Requirements}
+\begin{table}[H]
+\centering
+\caption{Hardware Requirements}
+\begin{tabular}{|p{4.5cm}|p{9.5cm}|}
+\hline
+\textbf{Hardware} & \textbf{Specification} \\ \hline
+Processor & Intel Core i5 / AMD Ryzen 5 (or equivalent) \\ \hline
+RAM & 8 GB or higher (16 GB recommended for batch training) \\ \hline
+Storage & SSD with at least 50 GB free disk space \\ \hline
+Operating System & Windows 10/11 (64-bit) or Linux \\ \hline
+Internet Connection & High-speed broadband required for fetching Kaggle datasets, npm packages, and pre-trained weights. \\ \hline
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------
+% CHAPTER 2: TRAINING WORK UNDERTAKEN
+% ----------------------------------------------------
+\chapter{TRAINING WORK UNDERTAKEN}
+
+\section{Overview of Training Program}
+The one-month industrial training at A2IT InternEdge, Mohali, conducted from 22nd June to 22nd July, 2026, was structured to deliver comprehensive, practical expertise in Python Programming, Artificial Intelligence (AI), Machine Learning (ML), and Deep Learning (DL) through an intensive project-based curriculum.
+
+The training commenced with core Python fundamentals, including data structures, functional programming, modularization, object-oriented programming (OOP), and robust exception handling. Practical data engineering sessions followed, utilizing NumPy for multi-axis tensor operations and Pandas for exploratory data analysis (EDA). Matplotlib and Seaborn were employed to generate diagnostic charts, feature distributions, and correlation maps.
+
+As the program progressed, focus transitioned to the machine learning lifecycle: supervised classification, feature extraction, cross-validation, and performance evaluation. Standard baseline models including Logistic Regression, Random Forests, and Support Vector Machines were implemented via Scikit-learn. Model assessment methodologies were thoroughly examined, encompassing precision, recall, F1-scores, ROC-AUC curves, and confusion matrix interpretation.
+
+In the advanced phase of the training, the curriculum specialized into Deep Learning and Computer Vision using TensorFlow and Keras. Concepts of convolutional layers, pooling operations, activation dynamics, regularization via dropout, transfer learning with pre-trained ImageNet backbones, and Explainable AI (Grad-CAM) were mastered. This culminated in the design and deployment of an enterprise-level clinical solution: Chest X-Ray Pneumonia Classifier. The training fortified my algorithmic thinking, deep learning engineering, and medical AI deployment competencies.
+
+\section{Modules Implemented}
+During the industrial training, multiple progressive modules spanning core programming, data analytics, classical machine learning, and deep computer vision were completed:
+
+\paragraph{Python Programming}
+Python programming served as the technical bedrock of the training. This module developed the programmatic fluency necessary for writing clean, optimized, and scalable code for AI and Deep Learning pipelines. Concepts were reinforced through algorithmic drills and practical implementation tasks.
+
+\textbf{Topics Covered:}
+\begin{itemize}
+    \item Python syntax, control structures, and memory management
+    \item Data structures: lists, dictionaries, tuples, sets, and list comprehensions
+    \item Modular programming, custom functions, and package architecture
+    \item File handling, path manipulations, and binary image stream loading
+    \item Object-Oriented Programming (OOP): classes, inheritance, encapsulation
+    \item Robust exception handling and defensive programming practices
+\end{itemize}
+\textbf{Purpose:} To establish a resilient programming foundation for building production-grade AI and deep learning pipelines.
+
+\paragraph{Data Analysis and Computer Vision Preprocessing}
+This module introduced techniques for acquiring, auditing, cleaning, and preprocessing image and tabular datasets prior to feeding them into deep neural networks. Practical exercises were conducted to ensure dataset integrity and prevent data leakage across splits.
+
+\textbf{Topics Covered:}
+\begin{itemize}
+    \item NumPy tensor reshaping, broadcasting, and numerical normalization
+    \item Pandas dataframe indexing, class counting, and split distribution auditing
+    \item Image normalization: resizing to 150$\times$150, RGB standardization, 1/255 rescaling
+    \item Data augmentation pipelines: rotation, shear, horizontal flipping, zooming
+    \item Handling acute class imbalance via mathematically derived class penalty weights
+    \item Statistical plotting of class distributions using Matplotlib and Seaborn
+\end{itemize}
+\textbf{Purpose:} To prepare high-quality, standardized imaging data that prevents neural network overfitting and mitigates majority-class classification bias.
+
+\paragraph{Deep Learning and Machine Learning}
+The Machine Learning and Deep Learning module focused on constructing predictive systems capable of generalizing over complex high-dimensional image data. Both classical classifiers and deep convolutional neural networks were developed and evaluated on benchmark datasets.
+
+\textbf{Topics Covered:}
+\begin{itemize}
+    \item Supervised learning paradigms and classical classification baselines
+    \item Convolutional Neural Network (CNN) mechanics: kernels, strides, padding, pooling
+    \item Transfer learning methodologies using deep backbones (MobileNetV2, ResNet)
+    \item Latent representation regularization using GlobalAveragePooling2D and Dropout
+    \item Gradient descent optimization: Adam optimizer, learning rate decay, EarlyStopping
+    \item Explainable AI (XAI): Gradient-weighted Class Activation Mapping (Grad-CAM)
+    \item Performance metrics: Sensitivity/Recall, Specificity, Precision, F1-Score, ROC-AUC
+\end{itemize}
+\textbf{Purpose:} To engineer highly accurate, clinically transparent, and generalized deep learning models for medical image classification.
+
+\section{Tools and Technologies Used}
+\begin{table}[H]
+\centering
+\caption{Tools and Technologies Used During Training}
+\begin{tabular}{|p{4.5cm}|p{9.5cm}|}
+\hline
+\textbf{Technology} & \textbf{Purpose} \\ \hline
+Python & Core Programming Language \\ \hline
+Jupyter Notebook & Interactive Prototyping \& Pipeline Experimentation \\ \hline
+Visual Studio Code & Full-Stack Development, Scripting, and Debugging \\ \hline
+NumPy & Tensor Operations \& Array Computations \\ \hline
+Pandas & Metadata Wrangling \& Class Frequency Tabulation \\ \hline
+Matplotlib \& Seaborn & Accuracy/Loss Curves \& Confusion Matrix Plotting \\ \hline
+TensorFlow / Keras & Neural Network Architecture \& Grad-CAM Gradient Tapes \\ \hline
+Scikit-learn & Clinical Evaluation Metrics \& Balanced Class Weights \\ \hline
+FastAPI & High-Performance Asynchronous Inference REST API \\ \hline
+React 19 \& Tailwind CSS v4 & Modern Hospital Radiologist Diagnostic Web UI \\ \hline
+Git \& GitHub & Version Control \& Codebase Tracking \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Project Portfolio}
+During the industrial training, a real-world, clinical-grade Artificial Intelligence and Computer Vision project was conceived, implemented, and deployed to demonstrate the efficacy of deep transfer learning and Explainable AI in healthcare diagnostics.
+
+\subsection{Chest X-Ray Pneumonia Classifier \& Explainable AI}
+The Chest X-Ray Pneumonia Classifier (PneumoScan AI) was engineered to rapidly detect bacterial and viral pneumonia from digital chest radiographs (anterior-posterior and posterior-anterior views). The model was trained, validated, and evaluated on the standardized Kermany et al. benchmark dataset comprising 5,840 labeled radiographs partitioned into training (71.5\% / 4,173 images), validation (18.0\% / 1,043 images), and an independent held-out test cohort (10.5\% / 624 images).
+
+To overcome the severe class imbalance present in medical data ($\sim$3:1 ratio of pneumonia to normal scans), balanced class weights (\texttt{NORMAL: 1.945x}, \texttt{PNEUMONIA: 0.673x}) were integrated into the loss function. A pre-trained MobileNetV2 architecture with inverted residual bottlenecks was employed as the feature extraction backbone. 
+
+The model demonstrated exceptional convergence within 8 epochs, achieving a peak test accuracy of 87.50\%, an ROC-AUC score of 0.9502, and a clinical sensitivity (pneumonia recall) of 93.0\% on 624 unseen test scans. To eliminate the diagnostic ``black-box'' dilemma, real-time Grad-CAM heatmaps were generated from the final convolutional layer (\texttt{Conv\_1}) and rendered alongside DICOM image controls in an interactive React workstation.
+
+% ----------------------------------------------------
+% CHAPTER 3: RESULT AND DISCUSSION
+% ----------------------------------------------------
+\chapter{RESULT AND DISCUSSION}
+
+\section{Functionality Outcomes}
+The industrial training successfully accomplished its primary objective of imparting hands-on mastery of Python programming, Artificial Intelligence (AI), Machine Learning (ML), Deep Learning (DL), and Computer Vision. Throughout the program, a complete clinical AI solution—the Chest X-Ray Pneumonia Classifier—was conceptualized, trained, validated, and deployed into a unified diagnostic web platform.
+
+The developed system reliably classifies chest radiographs into Normal and Pneumonia with high discriminatory confidence. The end-to-end implementation executed the entire machine learning lifecycle: automated dataset acquisition via Kagglehub, dual-cohort augmentation, class-weighted binary cross-entropy loss formulation, transfer learning using a frozen MobileNetV2 backbone, EarlyStopping and ReduceLROnPlateau monitoring, Grad-CAM activation mapping, and a comparative performance benchmark against a standard unweighted baseline CNN.
+
+The project demonstrated how balanced weighting eliminates dangerous false-negative biases in medical diagnosis while Grad-CAM provides anatomical transparency, building trust for clinical adoption.
+
+\section{Performance of the Project}
+To establish the most reliable architecture for chest radiograph classification on the 5,840-image dataset, both a standard baseline Convolutional Neural Network (CNN) without class weighting and an enhanced MobileNetV2 transfer learning model with balanced class weighting were trained and evaluated on 624 held-out clinical test scans. Table 3.1 details the comparative performance metrics.
+
+Overall, the balanced MobileNetV2 model demonstrated vastly superior clinical reliability, boosting overall test accuracy from 75.32\% to 87.50\% (+12.18\% improvement), elevating the ROC-AUC score from 0.8210 to 0.9502, and substantially increasing Normal class recall from 64.96\% to 79.06\%.
+
+\section{Challenges Faced During Project}
+During the research, engineering, and training of the Chest X-Ray Pneumonia Classifier, several significant technical challenges were encountered and resolved:
+
+\begin{table}[H]
+\centering
+\caption{Performance Comparison Between Baseline CNN and Balanced MobileNetV2}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Evaluation Metric} & \textbf{Baseline CNN} & \textbf{Balanced MobileNetV2} \\ \hline
+Training Epochs & 15 & 8 \\ \hline
+Test Accuracy & 75.32\% & \textbf{87.50\%} \\ \hline
+ROC-AUC Score & 0.8210 & \textbf{0.9502} \\ \hline
+Pneumonia Recall (Sensitivity) & 81.54\% & \textbf{93.08\%} \\ \hline
+Normal Recall (Specificity) & 64.96\% & \textbf{79.06\%} \\ \hline
+Pneumonia Precision & 79.50\% & \textbf{88.05\%} \\ \hline
+Normal Precision & 67.86\% & \textbf{87.26\%} \\ \hline
+Test Loss (Binary Cross-Entropy) & 0.5842 & \textbf{0.2828} \\ \hline
+Inference Latency per Scan & $\sim$120 ms & \textbf{$\sim$85 ms} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Acute Dataset Imbalance:} The raw training set exhibited an acute skew of 3,100 Pneumonia scans versus only 1,073 Normal scans ($\sim$3:1 ratio). Unweighted models suffered from a majority-class bias, misclassifying healthy lungs as infected. This was resolved by computing and applying inverse-frequency balanced class weights (\texttt{NORMAL: 1.945x}, \texttt{PNEUMONIA: 0.673x}).
+    \item \textbf{Visual Subtlety of Consolidations:} Early-stage bacterial consolidations and viral ground-glass opacities closely resemble normal bronchovascular markings, creating classification ambiguity. Data augmentation (rotations, zooms, shear) combined with high-capacity ImageNet pre-trained feature extractors overcame this hurdle.
+    \item \textbf{Diagnostic Interpretability:} Deep neural networks do not inherently provide justification for their outputs. To provide clinical accountability, a custom Grad-CAM engine was engineered using TensorFlow GradientTape to project Jet Colormap overlays onto the exact lung areas driving the prediction.
+    \item \textbf{Training Oscillations:} Early training iterations showed validation loss volatility. Implementing ReduceLROnPlateau (\texttt{factor=0.3, patience=2}) dynamically damped the learning rate upon plateauing, ensuring smooth convergence.
+\end{itemize}
+
+\section{Project: Chest X-Ray Pneumonia Detection System}
+The Chest X-Ray Pneumonia Detection System is an end-to-end deep learning framework designed to inspect pediatric and adult radiographs (AP/PA views) and distinguish clear pulmonary parenchyma from infectious consolidations. All scans were standardized to 150$\times$150$\times$3 tensors, normalized to floating-point values in [0, 1], and processed through balanced augmentation pipelines.
+
+To validate architectural efficacy, performance was benchmarked between a baseline unweighted CNN and the balanced MobileNetV2 architecture using confusion matrices, accuracy curves, and loss trajectories.
+
+\subsection{Baseline Unweighted CNN Evaluation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth,keepaspectratio]{baseline_cm.png}
+    \caption{Confusion Matrix – Baseline Unweighted CNN (Chest X-Ray)}
+\end{figure}
+
+The confusion matrix above illustrates the classification performance of the baseline unweighted Convolutional Neural Network across the 624 independent clinical test scans. The baseline model achieved an overall test accuracy of only 75.32\% (470 out of 624 correct predictions).
+
+Due to the absence of class-balancing penalties during training, the network heavily prioritized the majority Pneumonia class. Consequently, out of 234 healthy Normal scans, the baseline model misclassified 82 cases as Pneumonia (Normal recall of only 64.96\%). Furthermore, it produced 72 false negatives on true Pneumonia cases (Pneumonia recall of 81.54\%). In a clinical emergency department, such high false-positive and false-negative rates would cause substantial diagnostic fatigue and clinical risk, proving that standard CNNs without class re-weighting are inadequate for skewed medical imaging distributions.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth,keepaspectratio]{baseline_curves.png}
+    \caption{Model Accuracy and Loss Curves – Baseline CNN (Chest X-Ray)}
+\end{figure}
+
+The dual training and validation curves track the learning trajectories of the baseline unweighted CNN across 15 training epochs. The training accuracy rose steadily from 68\% to 84\%, while the training loss decreased from 0.62 to 0.35.
+
+However, the validation loss trajectory exhibited severe volatility and divergence, fluctuating between 0.52 and 0.68 after epoch 6 without achieving a stable minimum. The validation accuracy plateaued near 75\%, demonstrating clear signs of overfitting and poor feature generalization on unaugmented validation radiographs. The persistent gap between training and validation loss confirms that the baseline model failed to learn robust, generalizable anatomical representations of clear lung fields.
+
+\subsection{Balanced MobileNetV2 with Grad-CAM Evaluation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth,keepaspectratio]{confusion-matrix.png}
+    \caption{Confusion Matrix – Balanced MobileNetV2 (Chest X-Ray)}
+\end{figure}
+
+Figure 3.3 presents the confusion matrix for the MobileNetV2 architecture trained with balanced class weights on the 624 held-out test radiographs. The model achieved a peak test accuracy of 87.50\% (546 out of 624 scans correctly classified) and an exceptional ROC-AUC score of 0.9502.
+
+The model correctly identified 361 out of 390 Pneumonia cases, delivering a clinical sensitivity (recall) of 93.08\%, with only 29 false negatives. Simultaneously, it correctly identified 185 out of 234 Normal scans, driving Normal specificity up to 79.06\% (compared to just 64.96\% in the baseline model). The false-positive count was reduced from 82 down to 49. These results confirm that dynamic class weighting effectively balanced the gradient updates, enabling high sensitivity to pathological opacities without sacrificing specificity on healthy lung parenchyma.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth,keepaspectratio]{training-accuracy.png}
+    \caption{Model Accuracy and Loss Curves – Balanced MobileNetV2 (Chest X-Ray)}
+\end{figure}
+
+The learning curves above illustrate the rapid convergence and generalization of the balanced MobileNetV2 model over 8 epochs. Training accuracy climbed smoothly from 80\% to 92\%, while validation accuracy stabilized near 88–90\%. Concurrently, training loss dropped from 0.48 down to 0.19, and validation loss decreased steadily to 0.28 without erratic spikes or divergence. The close alignment between training and validation trajectories demonstrates that data augmentation, dropout regularization (0.5), and early learning rate decay successfully prevented overfitting.
+
+\subsection{Comparative Analysis: Why Balanced MobileNetV2 Outperforms Baseline CNN}
+The experimental findings definitively establish the balanced MobileNetV2 framework as the superior clinical diagnostic architecture over the baseline CNN for chest radiograph classification. This superiority stems from four fundamental engineering advantages:
+
+\begin{itemize}
+    \item \textbf{Inverted Residual Bottlenecks \& Depthwise Convolutions:} MobileNetV2 uses depthwise separable convolutions that factorize standard convolutions into a spatial depthwise filtering layer and a 1$\times$1 pointwise projection layer. This drastically reduces computational complexity ($\sim$2.2M parameters vs $\sim$25M in standard CNNs) while preserving representational richness, making it ideal for medical imaging tasks where excessive parameters lead to overfitting.
+    \item \textbf{Linear Bottleneck Representations:} By eliminating non-linearities in the low-dimensional projection bottlenecks, MobileNetV2 prevents the destruction of subtle manifold information. This architectural characteristic is vital for preserving faint ground-glass opacities and subtle consolidation borders in chest radiographs.
+    \item \textbf{Mathematically Balanced Loss Penalties:} Standard cross-entropy treats all errors equally, causing gradients to align with the majority class. Injecting balanced class weights ($w_{\text{NORMAL}} = 1.945$, $w_{\text{PNEUMONIA}} = 0.673$) penalized false-positive errors on normal scans by nearly triple the weight of majority-class samples, directly eliminating the classification skew.
+    \item \textbf{Explainable Gradient Localization (Grad-CAM):} Unlike black-box baselines, the model utilizes Gradient-weighted Class Activation Mapping computed over layer \texttt{Conv\_1}:
+    \begin{equation}
+        \alpha_k^c = \frac{1}{Z} \sum_{i} \sum_{j} \frac{\partial y^c}{\partial A_{i,j}^k}
+    \end{equation}
+    \begin{equation}
+        \mathcal{L}_{\text{Grad-CAM}}^c = \text{ReLU}\left( \sum_{k} \alpha_k^c A^k \right)
+    \end{equation}
+    By projecting the pooled gradients through a ReLU and Jet Colormap, the model visually highlights the exact pulmonary consolidation foci, allowing attending radiologists to verify that the classification is based on genuine pathology rather than image artifacts or bone shadows.
+\end{itemize}
+
+% ----------------------------------------------------
+% CHAPTER 4: CONCLUSION AND FUTURE SCOPE
+% ----------------------------------------------------
+\chapter{CONCLUSION AND FUTURE SCOPE}
+
+\section{Conclusion}
+The one-month TR-103 industrial training at \textbf{A2IT InternEdge, Mohali}, provided intensive, hands-on experience across Python Programming, Artificial Intelligence (AI), Machine Learning (ML), and Deep Learning (DL). The training prioritized real-world, end-to-end engineering—progressing from raw data preprocessing and exploratory auditing to neural architecture design, loss balancing, statistical evaluation, and interactive web deployment.
+
+Through the Chest X-Ray Pneumonia Classifier project, two contrasting convolutional architectures—a baseline unweighted CNN and an enhanced MobileNetV2 transfer learning network with dynamic class weighting—were implemented and benchmarked on 5,840 clinical radiographs. Experimental results demonstrated that the balanced MobileNetV2 architecture achieved a remarkable test accuracy of 87.50\% and an ROC-AUC of 0.9502 on 624 unseen test scans, compared to 75.32\% and 0.8210 for the baseline model. Furthermore, pneumonia recall reached 93.08\% while normal scan recall improved by over 14\%.
+
+Integrating real-time Grad-CAM explainability and packaging the model into a responsive FastAPI and React 19 workstation successfully bridged the gap between academic deep learning and practical clinical decision support. Overall, the training strengthened my technical design, problem-solving, and deployment capabilities.
+
+\section{Broader Learnings from the Training}
+Beyond theoretical formulas and syntax, the industrial training imparted critical engineering practices essential for real-world software and AI deployment:
+\begin{itemize}
+    \item \textbf{Impact of Data Quality \& Skew:} Experiencing firsthand how acute class imbalance in medical data degrades standard loss functions, and learning to implement rigorous inverse-frequency re-weighting.
+    \item \textbf{Empirical Benchmarking:} Recognizing the necessity of evaluating models across comprehensive multi-dimensional metrics (sensitivity, specificity, ROC-AUC, confusion matrices) rather than relying solely on raw accuracy.
+    \item \textbf{Transparency in Healthcare AI:} Understanding that clinical adoption requires Explainable AI (XAI) such as Grad-CAM to validate model reasoning against established radiological anatomy.
+    \item \textbf{End-to-End Full-Stack Integration:} Gaining proficiency in bridging deep learning inference backends (FastAPI) with user-friendly, responsive clinical frontends (React 19, Tailwind CSS).
+    \item \textbf{Industry Tooling \& Version Control:} Applying Git, GitHub, VS Code, and virtual environments for reproducible, collaborative software development.
+\end{itemize}
+
+\section{Significance of Artificial Intelligence and Machine Learning in Real-World Applications}
+Artificial Intelligence and Machine Learning have become foundational pillars across modern industries due to their ability to uncover complex patterns from massive unstructured datasets and automate mission-critical decisions with speed and consistency.
+
+In healthcare and diagnostic radiology, deep learning models assist overburdened medical practitioners by providing instantaneous triage screening for high-volume radiographs. Automated detection of pneumonia, pneumothorax, and pulmonary lesions reduces diagnostic turnaround time, mitigates physician fatigue, and provides life-saving secondary opinions in remote or underserved clinics where specialist radiologists are unavailable. Beyond healthcare, machine learning drives predictive risk modeling in finance, automated defect inspection in precision manufacturing, autonomous navigation in robotics, and real-time anomaly detection in cybersecurity.
+
+\section{Future Scope}
+The Chest X-Ray Pneumonia Classifier and the architectural methodologies established during this training offer multiple avenues for future expansion:
+\begin{itemize}
+    \item \textbf{Granular Bacterial vs. Viral Discrimination:} Extending the binary classification pipeline into a multi-class framework capable of distinguishing bacterial lobar pneumonia from viral interstitial pneumonia to assist physicians in targeted antibiotic stewardship.
+    \item \textbf{Multi-Center Cross-Dataset Generalization:} Training on larger, heterogeneous multi-institution repositories (such as CheXpert and NIH ChestX-ray14) with advanced contrast normalization to enhance robustness across varied X-ray scanner calibrations.
+    \item \textbf{Anatomical Semantic Segmentation:} Incorporating U-Net or Mask R-CNN architectures to generate precise pixel-level lung contour segmentations alongside Grad-CAM heatmaps for quantitative consolidation volume assessment.
+    \item \textbf{Edge AI and Mobile Triage Deployment:} Quantizing the trained MobileNetV2 model via TensorFlow Lite (TFLite) or ONNX for ultra-low-latency deployment on portable handheld X-ray scanners and edge medical tablets in field hospitals.
+    \item \textbf{Direct PACS and DICOM Protocol Integration:} Embedding native DICOM image parsing and HL7/FHIR communication standards to allow seamless interoperability with hospital Picture Archiving and Communication Systems (PACS).
+\end{itemize}
+
+\section{Vision for Long-Term Development}
+In the long term, the overarching vision is to evolve investigational medical AI prototypes into fully validated, secure, and accessible Clinical Decision Support Systems (CDSS) that democratize expert-level diagnostic care globally.
+
+Achieving this objective requires pairing high-accuracy convolutional and transformer vision backbones with rigorous clinical trials, multi-demographic validation, and ethical AI governance. By designing lightweight, compute-efficient architectures that execute on standard hardware without requiring expensive GPU clusters, advanced radiological screening can be deployed in community health centers and rural clinics worldwide. Coupled with continuous learning pipelines that adapt to emerging epidemiological patterns while safeguarding patient data privacy through on-premise execution, intelligent diagnostic systems will serve as indispensable partners to clinicians in improving patient outcomes.
+
+% ----------------------------------------------------
+% BIBLIOGRAPHY
+% ----------------------------------------------------
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{sandler2018mobilenetv2}
+M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, and L.-C.~Chen,
+``MobileNetV2: Inverted Residuals and Linear Bottlenecks,''
+in \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018, pp. 4510--4520.
+
+\bibitem{selvaraju2017gradcam}
+R.~R.~Selvaraju, M.~Cogswell, A.~Das, R.~Vedantam, D.~Parikh, and D.~Batra,
+``Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization,''
+in \textit{Proceedings of the IEEE International Conference on Computer Vision (ICCV)}, 2017, pp. 618--626.
+
+\bibitem{kermany2018identifying}
+D.~S.~Kermany, M.~Goldbaum, W.~Cai, et~al.,
+``Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning,''
+\textit{Cell}, vol. 172, no. 5, pp. 1122--1131, 2018.
+
+\bibitem{mooney2018chestxray}
+P.~Mooney,
+``Chest X-Ray Images (Pneumonia),''
+\textit{Kaggle Datasets}, 2018. [Online].
+Available: \url{https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia}
+
+\bibitem{scikit-learn}
+F.~Pedregosa et~al.,
+``Scikit-learn: Machine Learning in Python,''
+\textit{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+
+\bibitem{abadi2016tensorflow}
+M.~Abadi et~al.,
+``TensorFlow: A System for Large-Scale Machine Learning,''
+in \textit{Proceedings of the 12th USENIX Symposium on Operating Systems Design and Implementation (OSDI)}, 2016, pp. 265--283.
+
+\bibitem{harris2020array}
+C.~R.~Harris et~al.,
+``Array programming with NumPy,''
+\textit{Nature}, vol. 585, no. 7825, pp. 357--362, 2020.
+
+\bibitem{mckinney2010data}
+W.~McKinney,
+``Data Structures for Statistical Computing in Python,''
+in \textit{Proceedings of the 9th Python in Science Conference}, 2010, pp. 56--61.
+
+\bibitem{hunter2007matplotlib}
+J.~D.~Hunter,
+``Matplotlib: A 2D Graphics Environment,''
+\textit{Computing in Science \& Engineering}, vol. 9, no. 3, pp. 90--95, 2007.
+
+\end{thebibliography}
+
+\end{document}
